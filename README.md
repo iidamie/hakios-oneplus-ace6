@@ -61,7 +61,7 @@ cd hakios-oneplus-ace6
 | `hackios-xnu-userland` | `oosexgang/hackios-xnu-userland` | Direct Metal、AIR、输入桥及设备用户态 |
 | `TrollStore` | `opa334/TrollStore` | iOS 26 用户态兼容和 Ace 6 打包 |
 
-三个组件独立基于各自官方上游的 Git 历史，在各自的 `ace6-port` 分支维护源码。顶层仓库通过子模块固定构建提交。K90 和 Ace 6 在相同官方仓库的 Fork 网络中并行维护。Ace 6 的仓库组织、文档结构及部分移植实现参考 [REDMI K90 项目](https://github.com/iola1999/hackios-redmi-k90-annibale)。板级部分实现参考 [PLQ110 社区移植](https://github.com/SUlTlUS/hackios-oneplus-ace6-plq110)。
+三个组件独立基于各自官方上游的 Git 历史。顶层和组件的 `dev` 分支按统一轮次记录开发快照。顶层 `main` 和组件 `ace6-port` 发布经真机验证有效的修改。顶层仓库通过子模块固定每轮的构建提交。K90 和 Ace 6 在相同官方仓库的 Fork 网络中并行维护。Ace 6 的仓库组织、文档结构及部分移植实现参考 [REDMI K90 项目](https://github.com/iola1999/hackios-redmi-k90-annibale)。板级部分实现参考 [PLQ110 社区移植](https://github.com/SUlTlUS/hackios-oneplus-ace6-plq110)。
 
 [文档索引](docs/README.md) · [提交与维护约定](AGENTS.md) · [更新日志](CHANGELOG.md)
 
