@@ -15,6 +15,8 @@
 
 ## 3. 存储、引导与图形
 
+- [S3910 持续拖动时的触点更新与画面刷新](analysis/ace6-s3910-drag.md)
+
 - [板级设备与 bring-up 记录](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md)
 - [iOS 26 移植过程](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/docs/porting/ace6-ios26.md)
 - [UFS 与 APFS](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/ufs/README.md)
