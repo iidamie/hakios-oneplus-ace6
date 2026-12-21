@@ -5,6 +5,7 @@
 - [真机验证范围](progress/ace6-status.md)
 - [源码迁移与宿主回归](progress/source-migration.md)
 - [ADSP PAS 关停调查与历次试验](progress/adsp-pas-shutdown.md)
+- [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作
