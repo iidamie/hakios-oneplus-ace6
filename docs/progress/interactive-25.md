@@ -19,10 +19,13 @@
 
 - A830 的 HFI 轮询与中断处理器原先都确认 GMU 消息位。轮询先清位时，已经睡眠的 Fence 等待者可能收不到本次唤醒，直到下一次消息或超时才重新检查 EOP。启用 HFI IRQ 时由中断处理器确认消息位并唤醒等待者。关闭 IRQ 或达到中断风暴阈值时，轮询继续负责确认。沿用原有 Fence、超时和 GPU 异步提交规则。
 - Metal 的 IOSurface 表缩减为当前待确认的写入。登记时扫描有效条目，优先检查最近登记的写入。成功结束后按设备与提交号立即退役对应条目并释放引用。等待者在唤醒后重新查表，从而支持表扩容、条目移动、同一 Surface 上的连续写入及乱序完成。写入表扩容失败时，命令缓冲区在编码前进入错误路径，避免提交线程持锁等待本命令缓冲区自身完成。
+- 按上游 #40 的方法，在 Ace 6 的显示服务启动时设置 QuartzCore 的 `CA_HEARTBEAT_RATE`。优先使用有效的 `fb_ca_hz`，未指定时使用 `fb_hz`。61–240 Hz 配置生成默认值，既有环境设置和显式 `caenv` 可覆盖。System03 的 QuartzCore 已确认包含该配置键。[上游 issue #40](https://github.com/oosexgang/hakios-xnu-kernel/issues/40)
 - 对照 K90 主仓库 6df923a、内核 e39199a 和用户态 59b3bdd。K90 HFI 路径仍有轮询与中断共同清消息位的行为。Ace 6 的修改基于本机驱动与现有日志。
 
 ## 验证状态
 
 - GCC 和 Clang 的宿主回归通过。A830 寄存器模拟覆盖轮询先于 ISR、消息唤醒、固件错误和中断风暴后的轮询。提交回归覆盖 FIFO、EOP、IOSurface 别名、独立上下文和超时。Metal 表测试覆盖多次写入、乱序退役、并发等待、ID 复用、扩容及分配失败。
 - GPU 调频、DPU、调度及性能分析回归通过。其中性能分析包含 61 项测试。全性能内核在 WSL 编译 84 个单元并链接已核对摘要的 PLQ110 Wi-Fi 对象，arm64e Metal dylib 与 bundle 构建完成。
-- 第 25 轮完成宿主验证，真机验收待进行。待比较的项目包括 Fence 观察间隔、通知中心 GPU 队列尾延迟、画面连续性和实际多图层 DPU 合成。后续载荷复用第 24 轮 System03、Boot、Stage1、固件、AIR/Mesa 和完整启动参数。
+- 刷新率宿主回归通过 GCC 和 Clang，覆盖应用范围、无效参数、60 Hz 配置及显式覆盖。新增输入桥通过 arm64e 构建。真机载荷复用第 24 轮 System03、Boot、Stage1、固件、AIR/Mesa 和完整启动参数。APFS 和 XNUP 回读通过，972 字节的启动参数逐字节一致。
+- Ace 6 PLQ110、System03（23G90）完成一次 RAM 启动。USB 双向各校验 64 KiB。日志确认 `backboardd` 设置了 `CA_HEARTBEAT_RATE=120`，SpringBoard 和 backboardd 均有 Adreno 830 的 Metal 提交。21 张帧样本均有出图，包含 16 种画面指纹。所采日志未见 GPU fault 或上述进程崩溃。主机停机请求获确认，设备返回 Android A 槽。
+- UIKit 只读观察器未返回 `maximumFramesPerSecond`，应用侧 60 Hz 上限是否解除仍待验证。有限采样未覆盖完整手势序列、HFI 中断启动标记、多图层 DPU 命中或最终关停阶段，因此不能据此评估 Fence 或 GPU 队列尾延迟的改善。按本轮安排停止追加真机测试，从下一轮起暂停性能测试，转入其他驱动开发。
