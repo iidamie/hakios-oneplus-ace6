@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 面板亮度控制
+
+- 通过 AA605 面板的 DCS 接口调节亮度。最低档使用原厂实测的 DBV 8，最高常规档为 3515，侧键熄屏写入 0。旧版保存的最低亮度会映射到新范围。 [验证记录](docs/progress/ace6-status.md#system03-面板亮度控制)
+
 ## System03 视频编解码与 Safari 合成
 
 - 接入 SM8750 Iris v3.5 的 H.264、HEVC 硬解及 H.264 硬编。带 Wi-Fi 的 UFS 配置默认打包本机 VPU 固件和 VideoToolbox 插件。

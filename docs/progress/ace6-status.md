@@ -14,6 +14,12 @@ QQ 球球人修复通过缓冲区完成状态决定何时可复用 Metal 缓冲�
 
 上表为源码迁移前的真机结果。源码重组的宿主结果见[构建与回归](source-migration.md)，历次 bring-up 记录见[设备文档](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md)。
 
+## System03 面板亮度控制
+
+- `brightness-01` 在 Ace 6 PLQ110 上使用 System03（23G90）进行两轮 RAM 启动。首轮确认滑块能调节亮度、侧键可熄屏和唤醒，滑块最低档写入 DBV 1 时画面变黑。
+- 同一设备的原厂 Android 在滑块 0% 时，面板两次从 DCS 0x52 读回 DBV 8，0x0A 电源状态读回 0x9c。修订载荷确认写入 DBV 8，侧键熄屏写入 0 并暂停 INTF1 自动刷新，唤醒后恢复刷新和非零亮度。最低档可见性待目视确认。
+- 内核编译覆盖 84/84 个编译单元，宿主通过 77 项亮度与 DCS 用例、16 项 RAM 返回用例和 DPU 回归。两轮运行态 USB 均通过双向校验，五指手势后返回 Android A 槽，返回加载器的最终 USB 日志未取到。
+
 ## System03 公共平台层验收
 
 - AOSS、RPMh 和 SCM 按 OnePlus SM8750 源码复核。宿主测试覆盖 QMP 回收、TCS 应答、BCM 聚合、SCM 续调用和 WAITQ。Wi-Fi 开启及关闭的内核分别完整编译并链接 72 和 54 个编译单元。
