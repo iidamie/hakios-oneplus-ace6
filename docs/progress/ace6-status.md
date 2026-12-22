@@ -14,6 +14,16 @@ QQ 球球人修复通过缓冲区完成状态决定何时可复用 Metal 缓冲�
 
 上表为源码迁移前的真机结果。源码重组的宿主结果见[构建与回归](source-migration.md)，历次 bring-up 记录见[设备文档](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md)。
 
+## System03 显示刷新时序验收
+
+在 PLQ110（iOS 26.6.2，23G90）上用稳定分支候选完成一次 120 秒 RAM 启动，复用 System03、Boot、Stage1 和原有 Wi-Fi 固件。内核与用户态候选的源码树哈希和实际发布提交一致。`fb_scan` 在受支持的 120 Hz INTF1 模式默认启用，本次验收未开启长帧、GPU 提交和队列追踪。
+
+- INTF1 测得周期 8.284921 ms，IOMFB 发布 198838 Mach ticks，backboardd 采用 120.701214 Hz 的 heartbeat，与发布周期换算值一致。
+- GPU 启动达到阶段 23，桌面出首帧，此后显示计数持续更新。AA605 电源模式读回确认硬件休眠和唤醒，恢复时 INTF1 扫描计数从 5885 增至 5886。
+- USB 双向各 65,536 字节校验通过，Wi-Fi 注册并收到硬件关联确认。主机发出返回请求后，设备回到 Android A 槽。运行期日志已回收，UEFI 最终日志未回收。
+
+完整内核构建通过 84/84 个单元，arm64e 用户态库构建通过。宿主回归覆盖刷新时序、VSync 通知、DPU 翻转与缓冲区生命周期、heartbeat 和显式设置。VSync 回调消费和长帧改善幅度留待后续专项验证。
+
 ## System03 面板亮度控制
 
 - `brightness-01` 在 Ace 6 PLQ110 上使用 System03（23G90）进行两轮 RAM 启动。首轮确认滑块能调节亮度、侧键可熄屏和唤醒，滑块最低档写入 DBV 1 时画面变黑。

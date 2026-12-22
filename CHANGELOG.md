@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 显示刷新时序
+
+- 在 PLQ110 的 INTF1 120 Hz 命令模式下，通过硬件 TE 计时校准刷新周期。IOMFB 发布实测周期，backboardd 使用对应的小数 heartbeat，VSync 通知按可用的 TE 相位调度。 [真机验收](docs/progress/ace6-status.md#system03-显示刷新时序验收)
+
 ## System03 面板亮度控制
 
 - 通过 AA605 面板的 DCS 接口调节亮度。最低档使用原厂实测的 DBV 8，最高常规档为 3515，侧键熄屏写入 0。旧版保存的最低亮度会映射到新范围。 [验证记录](docs/progress/ace6-status.md#system03-面板亮度控制)
