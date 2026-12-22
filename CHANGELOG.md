@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 DPU 10 位前景合成
+
+- DPU 双混合器可直接读取符合条件的 RGB10 前景，省去转为 BGRA8888 的逐像素处理。通过 `fb_dpu_rgb10=1` 显式启用，真机验收待完成。 [实现与宿主验证](docs/progress/dpu-composition-01.md)
+
 ## System03 显示刷新时序
 
 - 在 PLQ110 的 INTF1 120 Hz 命令模式下，通过硬件 TE 计时校准刷新周期。IOMFB 发布实测周期，backboardd 使用对应的小数 heartbeat，VSync 通知按可用的 TE 相位调度。 [真机验收](docs/progress/ace6-status.md#system03-显示刷新时序验收)

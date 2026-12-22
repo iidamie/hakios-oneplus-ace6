@@ -9,6 +9,7 @@
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
 - [interactive-24 纹理回读与 DPU 单侧合成](progress/interactive-24.md)
 - [interactive-25 GPU 完成中断与 Metal 写入跟踪](progress/interactive-25.md)
+- [DPU 原生 RGB10 前景合成](progress/dpu-composition-01.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
