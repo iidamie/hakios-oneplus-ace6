@@ -11,6 +11,7 @@
 - [interactive-25 GPU 完成中断与 Metal 写入跟踪](progress/interactive-25.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [CoreAnimation、呈现队列与 DPU 刷新时序](analysis/display-timing.md)
+- [dpu-composition-01 RGB 前景合成](progress/dpu-composition-01.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作
