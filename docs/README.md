@@ -10,6 +10,7 @@
 - [interactive-24 纹理回读与 DPU 单侧合成](progress/interactive-24.md)
 - [interactive-25 GPU 完成中断与 Metal 写入跟踪](progress/interactive-25.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
+- [CoreAnimation、呈现队列与 DPU 刷新时序](analysis/display-timing.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作
