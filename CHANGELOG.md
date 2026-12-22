@@ -1,5 +1,17 @@
 # 一加 Ace 6 更新日志
 
+## System03 DPU 10 位前景合成
+
+- DPU 双混合器可直接读取符合条件的 RGB10 前景，省去转为 BGRA8888 的逐像素处理。通过 `fb_dpu_rgb10=1` 显式启用，真机验收待完成。 [实现与宿主验证](docs/progress/dpu-composition-01.md)
+
+## System03 显示刷新时序
+
+- 在 PLQ110 的 INTF1 120 Hz 命令模式下，通过硬件 TE 计时校准刷新周期。IOMFB 发布实测周期，backboardd 使用对应的小数 heartbeat，VSync 通知按可用的 TE 相位调度。 [真机验收](docs/progress/ace6-status.md#system03-显示刷新时序验收)
+
+## System03 面板亮度控制
+
+- 通过 AA605 面板的 DCS 接口调节亮度。最低档使用原厂实测的 DBV 8，最高常规档为 3515，侧键熄屏写入 0。旧版保存的最低亮度会映射到新范围。 [验证记录](docs/progress/ace6-status.md#system03-面板亮度控制)
+
 ## System03 视频编解码与 Safari 合成
 
 - 接入 SM8750 Iris v3.5 的 H.264、HEVC 硬解及 H.264 硬编。带 Wi-Fi 的 UFS 配置默认打包本机 VPU 固件和 VideoToolbox 插件。
