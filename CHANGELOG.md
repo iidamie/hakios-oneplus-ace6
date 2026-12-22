@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 PMIH010X 触感反馈
+
+- 接入 PLQ110 的 PMIH010X 驱动与 HakiosAudio Actuator 路由。Stage1 从 V53 identity 发布声学 ID，System03 的系统触感可以送到马达。用户在 R4 真机载荷上确认了实际震感和手动触发反馈。[真机验证范围](docs/progress/haptics-01.md#r4-真机结果)
+
 ## System03 DPU 10 位前景合成
 
 - DPU 双混合器可直接读取符合条件的 RGB10 前景，省去转为 BGRA8888 的逐像素处理。通过 `fb_dpu_rgb10=1` 显式启用，真机验收待完成。 [实现与宿主验证](docs/progress/dpu-composition-01.md)
