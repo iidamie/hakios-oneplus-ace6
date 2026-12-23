@@ -13,6 +13,7 @@
 - [PMIH010X 触感驱动](progress/haptics-01.md)
 - [PLQ110 内置麦克风链路](analysis/microphone-01.md)
 - [PLQ110 手电筒](progress/torch-01.md)
+- [PLQ110 运动传感器](progress/motion-01.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
