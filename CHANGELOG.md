@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 手电筒
+
+- 接入 PM8550 双通道手电筒与 23G90 控制中心。首轮真机确认开关、亮度调节及五指返回。持续照明版本采用原厂最大档 200 mA 总电流，保留温度、硬件故障和进程退出保护。 [验证记录](docs/progress/torch-01.md)
+
 ## System03 PMIH010X 触感反馈
 
 - 接入 PLQ110 的 PMIH010X 驱动与 HakiosAudio Actuator 路由。Stage1 从 V53 identity 发布声学 ID，System03 的系统触感可以送到马达。用户在 R4 真机载荷上确认了实际震感和手动触发反馈。[真机验证范围](docs/progress/haptics-01.md#r4-真机结果)
