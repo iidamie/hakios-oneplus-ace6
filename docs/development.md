@@ -55,6 +55,10 @@ DIRECT_STAGE1="$PWD/out/stage1" bash tools/build-direct-metal.sh out/direct-meta
 
 复用已部署的 System03 时，将 `DIRECT_BASE` 指向包含该系统卷及校验清单的现有目录。日常手动返回可传 `--return-after 0`，并在 `test-resident-ramboot.py` 使用 `--runtime-usb --runtime-logs --stay-running`。打包入口的定时返回默认值为 180 秒。核对 XNUP 清单中的 `video_toolbox`、`vpu_firmware_sha256` 和 `boot_args`，使用清单指定的 Boot 卷。
 
+### System03 手电筒载荷
+
+Direct Metal 打包识别 PLQ110 手电筒内核后，将桥接库装入辅助卷并在 XNUP 启动参数中加入 `torch=3`。`--no-torch` 可用于单独对照，复用现有 System03 和 Boot 卷。 [驱动与验证记录](progress/torch-01.md)
+
 ## 7. 宿主验证
 
 ```bash
