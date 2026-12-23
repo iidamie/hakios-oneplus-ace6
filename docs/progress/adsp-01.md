@@ -4,15 +4,15 @@
 
 | 目录 | 职责 |
 | --- | --- |
-| `annibale/adsp/` | 固件和 PAS 生命周期、电源和 DMA 映射、GLINK/IPCC、GPR、QRTR 关停协议 |
-| `annibale/adsp/fastrpc/` | FastRPC 会话、调用和 `apps_std` 反向请求 |
-| `annibale/adsp/rfs/` | 通过 QRTR 传输传感器文件，与 `apps_std` 共享注册表后端 |
-| `annibale/audio/` | AudioReach、扬声器和麦克风，包含音频 GPR 应答规则 |
-| `annibale/motion/` | SSC 服务发现、订阅、加速度计和陀螺仪快照 |
+| `ace6/adsp/` | 固件和 PAS 生命周期、电源和 DMA 映射、GLINK/IPCC、GPR、QRTR 关停协议 |
+| `ace6/adsp/fastrpc/` | FastRPC 会话、调用和 `apps_std` 反向请求 |
+| `ace6/adsp/rfs/` | 通过 QRTR 传输传感器文件，与 `apps_std` 共享注册表后端 |
+| `ace6/audio/` | AudioReach、扬声器和麦克风，包含音频 GPR 应答规则 |
+| `ace6/motion/` | SSC 服务发现、订阅、加速度计和陀螺仪快照 |
 
 共享工作线程在 GLINK 建立后启动已启用的客户端。SSC 独立发起 QRTR 查询并启动 FastRPC。音频客户端等待自己的 GPR 通道就绪，音频初始化失败或 GPR 关闭时只结束音频客户端。FastRPC 和 RFS 在同一线程上处理共享注册表，保持文件写入和句柄生命周期串行。[客户端接口](../../hackios-xnu-kernel/xnu26/files/bsd/sys/ace6_adsp.h)
 
-退出时先停止客户端并排空主机侧请求，再关闭 GPR 通道并执行 ADSP 的既有关停流程。PCM 和 FastRPC 各有 DMA 域，安全停机后才解除映射。启动前的部分映射失败先回滚，无法确认 DMA 已停止时保留原有的资源保护和返回判断。[ADSP 生命周期](../../hackios-xnu-kernel/xnu26/files/bsd/dev/annibale/adsp/annibale_adsp.c)
+退出时先停止客户端并排空主机侧请求，再关闭 GPR 通道并执行 ADSP 的既有关停流程。PCM 和 FastRPC 各有 DMA 域，安全停机后才解除映射。启动前的部分映射失败先回滚，无法确认 DMA 已停止时保留原有的资源保护和返回判断。[ADSP 生命周期](../../hackios-xnu-kernel/xnu26/files/bsd/dev/ace6/adsp/ace6_adsp.c) · [目录命名迁移](namespace-01.md)
 
 ## 验证
 

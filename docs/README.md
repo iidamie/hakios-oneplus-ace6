@@ -6,6 +6,7 @@
 - [源码迁移与宿主回归](progress/source-migration.md)
 - [ADSP PAS 关停调查与历次试验](progress/adsp-pas-shutdown.md)
 - [PLQ110 ADSP 公共层与驱动生命周期](progress/adsp-01.md)
+- [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
 - [interactive-24 纹理回读与 DPU 单侧合成](progress/interactive-24.md)
