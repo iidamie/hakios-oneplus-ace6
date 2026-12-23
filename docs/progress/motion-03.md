@@ -11,4 +11,4 @@ PLQ110 原厂 Android 的传感器域同时使用 FastRPC 与独立的 ADSP RFS�
 - 宿主 ASan 和 UBSan 回归覆盖读取选项、数据窗口、重复及乱序块、路径范围和写入失败时保留已存在的内容。SSC 协议回归通过。23G90 Wi-Fi 内核完成 90/90 个编译单元并链接。
 - System03、Boot 和 Stage1 沿用 torch-02 基线。辅助卷和 XNUP 的文件回读一致。PLQ110 启动 23G90 后，USB 双向各通过 65,536 字节校验，扬声器 GPR 就绪，Wi-Fi 完成关联。
 - QRTR 在 ADSP 节点 5 发送了实例 `0x201` 的服务公告，root 和 sensors PD 均完成 init2。56 份启动快照内没有观测到 RFS RRQ 或 WRQ，accel 与 gyro 的 SUID 仍为空。RFS 对实际出样的作用待确认。
-- 后续先核对原厂 ADSP 固件与当前 Boot 内 ADSP 固件是否一致，再定位 sensors PD 完成 listener 注册后选择 registry 路径的条件。CoreMotion 和自动横屏仍待接入。
+- 回到 Android 后逐一核对 58 个 ADSP 固件文件的 SHA-256，全部匹配本轮 Boot 内的固件。剩余排查聚焦 sensors PD 完成 listener 注册后如何选择 registry 路径。CoreMotion 和自动横屏仍待接入。
