@@ -31,6 +31,7 @@
 - [PLQ110 定位请求的服务端等待](progress/motion-18.md)
 - [PLQ110 定位请求的 workloop 与写入错误](progress/motion-19.md)
 - [PLQ110 定位请求复现与采样审计](progress/motion-20.md)
+- [PLQ110 定位服务 workloop 持有线程](progress/motion-21.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
