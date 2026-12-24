@@ -20,6 +20,7 @@
 - [PLQ110 MXG4300 磁力计](progress/motion-07.md)
 - [PLQ110 运动样本队列与 SSC 时间戳](progress/motion-08.md)
 - [PLQ110 CoreMotion 与原生 locationd 启动](progress/motion-09.md)
+- [PLQ110 六轴融合与运动 HID 配置](progress/motion-10.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
