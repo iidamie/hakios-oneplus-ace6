@@ -25,6 +25,7 @@
 - [PLQ110 方向锁与磁场基线](progress/motion-12.md)
 - [PLQ110 MXG4300 动态磁场校准](progress/motion-13.md)
 - [PLQ110 原生航向与 SSC 九轴姿态](progress/motion-14.md)
+- [PLQ110 SSC 原生航向桥接](progress/motion-15.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
