@@ -22,6 +22,7 @@
 - [PLQ110 CoreMotion 与原生 locationd 启动](progress/motion-09.md)
 - [PLQ110 六轴融合与运动 HID 配置](progress/motion-10.md)
 - [PLQ110 设备方向输入](progress/motion-11.md)
+- [PLQ110 方向锁与磁场基线](progress/motion-12.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
