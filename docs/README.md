@@ -17,6 +17,7 @@
 - [PLQ110 手电筒](progress/torch-01.md)
 - [PLQ110 运动传感器 SSC](progress/motion-01.md) · [FastRPC 和注册表](progress/motion-02.md) · [ADSP RFS](progress/motion-03.md) · [FastRPC 续传和 SSC 真机对照](progress/motion-04.md) · [ADSP 接收中断和 IMU 首次出样](progress/motion-05.md)
 - [PLQ110 加速度计与陀螺仪 HID 桥接](progress/motion-06.md)
+- [PLQ110 MXG4300 磁力计](progress/motion-07.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
