@@ -35,6 +35,7 @@
 - [PLQ110 定位服务 Mach 接收端与启动配置审计](progress/motion-22.md)
 - [PLQ110 定位服务 Mach 生命周期采集](progress/motion-23.md)
 - [PLQ110 定位服务 Mach 发送阻塞](progress/motion-24.md)
+- [PLQ110 定位服务退出链路与冷页写入](progress/motion-25.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
