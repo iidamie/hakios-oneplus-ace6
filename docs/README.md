@@ -29,6 +29,7 @@
 - [PLQ110 定位服务设置页卡死](progress/motion-16.md)
 - [PLQ110 定位服务的同步 XPC 等待](progress/motion-17.md)
 - [PLQ110 定位请求的服务端等待](progress/motion-18.md)
+- [PLQ110 定位请求的 workloop 与写入错误](progress/motion-19.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
