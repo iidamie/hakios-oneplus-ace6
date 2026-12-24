@@ -26,4 +26,4 @@ iOS 26.2（23G90）上手动转动设备。BackBoard 收到两种横持方向，
 
 各窗口均无无效样本、逆序时间戳或 API 错误。`backboardd`、SpringBoard 和 `locationd` 在本轮探针窗口分别只观察到一个 PID。探针卸载成功，USB 双向各 65,536 字节校验通过。日志确认了 Wi-Fi 关联、音频 ADSP/GPR 就绪、A830 注册、DPU 首帧及 Iris 节点。
 
-Safari 方向锁及五指返回待确认。
+用户在同一真机轮次手动验证 Safari 可以向左右自动横屏。随后通过 ADB 确认 Android 启动完成。控制中心方向锁的拦截行为和此次返回的触发方式待确认。
