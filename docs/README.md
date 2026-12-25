@@ -18,6 +18,7 @@
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [PLQ110 原始 CoreMotion 样本](progress/motion-09.md) · [IMU 桥接](progress/motion-06.md) · [磁力计](progress/motion-07.md) · [历史队列与时间戳](progress/motion-08.md)
 - [PLQ110 六轴融合](progress/motion-10.md)
+- [PLQ110 设备方向与 Safari 自动旋转](progress/motion-11.md) · [方向锁与磁场基线](progress/motion-12.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
