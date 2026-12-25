@@ -20,6 +20,7 @@
 - [PLQ110 六轴融合](progress/motion-10.md)
 - [PLQ110 设备方向与 Safari 自动旋转](progress/motion-11.md) · [方向锁与磁场基线](progress/motion-12.md)
 - [PLQ110 磁场校准](progress/motion-13.md) · [SSC 九轴姿态与定位待解决问题](progress/motion-14.md)
+- [PLQ110 环境光、接近与 AA605 自动亮度](progress/environment-14.md)
 - [APFS 冷用户页写入修复](analysis/apfs-cold-page-copy.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
