@@ -9,6 +9,7 @@
 - [PLQ110 电池与 USB 供电状态](progress/battery-01.md)
 - [PLQ110 原厂电量计与充电状态](analysis/battery-02.md)
 - [PLQ110 双电芯电量计驱动](progress/battery-03.md)
+- [PLQ110 电量计总线忙发生阶段](progress/battery-04.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
