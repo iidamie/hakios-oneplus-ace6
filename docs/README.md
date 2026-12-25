@@ -40,6 +40,7 @@
 - [PLQ110 FairPlay 初始化与定位同步阻塞源码分析](progress/motion-27.md)
 - [PLQ110 定位同步等待与服务重启策略复核](progress/motion-28.md)
 - [PLQ110 FairPlay 初始化协议与服务生命周期复核](progress/motion-29.md)
+- [PLQ110 MiniFairPlay 返回结构复核](progress/motion-30.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 

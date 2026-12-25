@@ -18,11 +18,11 @@ motion-27 的真实调用顺序和参数边界如下。
 
 第三次调用返回后约 9.5 ms，同一线程进入 `exit(0)`。这排除了 IOKit 错误路径、服务查找失败和客户端创建失败。退出是用户态初始化完成协议调用后的正常决定。
 
-## 当前最具体的初始化失败点
+## 初始化失败的证据范围
 
-`common/components/apple-id/src/inject_store.c` 对 23G90 的 AMS 路径给出了与上述数据一致的边界。`_AMSFairPlayGetHardwareInfo` 需要一个 24 字节硬件信息结果，其首个字必须落在 `[1, 0x14]`。MiniFairPlay 的全零响应使首字为 `0`，调用方将其判为无效并走 `Mescal Failed: Failed to fetch hardware info` 路径。这个证据确认了第一个无效初始化输入是协议内容，而不是 IOReturn 或服务注册。
+`common/components/apple-id/src/inject_store.c` 记录的是 AppleMediaServices 的 `_AMSFairPlayGetHardwareInfo` 调用。该接口需要 24 字节结果。motion-27 中 selector 23 只有 4 字节输出容量，目前缺少两者的调用映射，无法用 AMS 的校验条件确定 `fairplayd.H2` 的具体失败字段。
 
-因此当前结论是，`fairplayd.H2` 的退出根因已经定位到 MiniFairPlay 的零填充协议实现与原生 FairPlay 初始化语义不相容。23G90 私有二进制中具体负责 `return 0` 的内部比较分支尚未完全还原，不能把某一个未恢复的地址写成已证明的单一指令。
+同一线程在三个 IOKit 调用均返回成功后主动退出。MiniFairPlay 的零填充是最直接的候选因素，仍需把守护进程的退出分支与具体调用关联。返回长度和输出字节的宿主复核见 [motion-30](motion-30.md)。
 
 ## 社区项目对照
 
@@ -38,4 +38,4 @@ motion-27 的真实调用顺序和参数边界如下。
 
 ## 后续边界
 
-下一步若继续，需要在宿主先恢复 selector 21、22、23 的真实协议结构和合法状态转换，再安排一次集中真机验证。不得通过伪造成功、忽略错误、修改定位授权或单纯延长 `fairplayd.H2` 生命周期来掩盖协议缺陷。
+后续取证可关联守护进程的 IOKit 调用返回与退出位置，范围限于调用点、返回码和实际输出长度。
