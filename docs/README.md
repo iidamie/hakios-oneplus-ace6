@@ -41,7 +41,7 @@
 - [PLQ110 定位同步等待与服务重启策略复核](progress/motion-28.md)
 - [PLQ110 FairPlay 初始化协议与服务生命周期复核](progress/motion-29.md)
 - [PLQ110 MiniFairPlay 返回结构复核](progress/motion-30.md)
-- [PLQ110 环境光与接近传感器](progress/environment-01.md) · [前置光感与自动亮度开关](progress/environment-02.md) · [自动亮度服务注册排查](progress/environment-03.md) · [环境光 HID 与 IORegistry 注册](progress/environment-04.md) · [自动亮度收样与面板写入排查](progress/environment-05.md) · [自动亮度目标与显示因子排查](progress/environment-06.md) · [冷启动显示状态交接](progress/environment-07.md) · [冷启动自动亮度真机验证](progress/environment-08.md)
+- [PLQ110 环境光与接近传感器](progress/environment-01.md) · [前置光感与自动亮度开关](progress/environment-02.md) · [自动亮度服务注册排查](progress/environment-03.md) · [环境光 HID 与 IORegistry 注册](progress/environment-04.md) · [自动亮度收样与面板写入排查](progress/environment-05.md) · [自动亮度目标与显示因子排查](progress/environment-06.md) · [冷启动显示状态交接](progress/environment-07.md) · [冷启动自动亮度真机验证](progress/environment-08.md) · [原厂响应对照与浮点照度](progress/environment-09.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
