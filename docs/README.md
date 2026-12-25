@@ -15,6 +15,7 @@
 - [PLQ110 手电筒](progress/torch-01.md)
 - [PLQ110 SSC 传输与启动](progress/motion-01.md) · [FastRPC](progress/motion-02.md) · [注册表 RFS](progress/motion-03.md) · [反向调用](progress/motion-04.md) · [LPASS 门铃](progress/motion-05.md)
 - [PLQ110 ADSP 公共层与驱动生命周期](progress/adsp-01.md)
+- [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
