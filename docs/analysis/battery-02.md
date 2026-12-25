@@ -4,6 +4,8 @@
 
 ## 电量计与电芯电压
 
+PLQ110 使用双电芯电池。真机设备树中的 `SN28Z729` 节点和充电 HAL 节点都声明 `oplus,batt_num = 2`，与设备实况一致。
+
 - 实时设备树把 `oplus,mms_gauge` 接到 `oplus,virtual_gauge`。虚拟电量计下面同时有 GPIO66/67、I²C `0x984000`、地址 `0x55` 的 `SN28Z729`，以及 `oplus,adsp_gauge`。虚拟层会先用设备树函数表检查子设备是否提供对应操作。反汇编核对了单电芯最大电压 `0x192`、电流 `0x194`、温度 `0x195` 和电量 `0x196`。这些操作都在本机 SN28Z729 的函数组中。ADSP 子设备的函数组除了生命周期操作，只列出 `0x1c0`。模块跳转表将它解析为 `oplus_get_subboard_temp`。
 - `sn28z729_get_batt_volt` 在 `0xf888c` 设置命令 `0x71`，随后要求读取四字节，并在 `0xf88a8` 和 `0xf88b8` 分别取两个小端 16 位电芯电压。原厂 Android 的 `VOLTAGE_NOW` 来自 `GAUGE_ITEM_VOL_MAX`，表示其中较高的电芯电压。早期 V52/V53 通过标准字寄存器 `0x08` 读到的约 7.7 V 属于整包电压。两种测量应按各自含义保留。[OnePlusOSS 电量计实现](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/gauge_ic/oplus_hal_sn28z729.c) · [Ace 6 V52/V53 记录](https://github.com/iidamie/hackios-xnu-kernel/blob/6a3431f2a447cbd787b4e15e48cce76dd85864be/devices/ace6/power/README.md)
 
@@ -16,4 +18,4 @@
 
 Android 实测样本为 49%、最高电芯 3.861 V、最低电芯 3.856 V、电池电流 −139 mA、29.4 °C，系统报告 `Charging`。同一采样的 USB 为 `SDP`、4.881 V、491 mA。两套字段有独立的数据来源。此前 `battery-01` 已通过 USB 供电遥测验收，iOS 的 PMIC 电池 GET 回复与真机测量的电量、温度及电压语义仍有差异。[battery-01 真机记录](../progress/battery-01.md)
 
-Clang 和 GCC 下的 ASan/UBSan 复验通过，覆盖 296 项 SN28 只读事务与 GPIO 恢复、20 项电源属性契约和原有 PMIC GLINK 编解码及通道测试。本轮新增的是原厂实机驱动分析。下一版的电量、温度、电流和电芯电压应从 SN28Z729 对应接口读出，保留已验证的 PMIC USB 遥测。`BATT_ADSP_GAUGE_INIT` 对固件侧读数的影响和 HakiOS 可使用的实测充电状态来源仍待验证。
+Clang 和 GCC 下的 ASan/UBSan 复验通过，覆盖 296 项 SN28 只读事务与 GPIO 恢复、20 项电源属性契约和原有 PMIC GLINK 编解码及通道测试。本轮新增的是原厂实机驱动分析。下一版从 SN28Z729 分别读取两节电芯电压和整包电压，发布时按目标字段的单位与语义取值。电量百分比采用电量计的 SOC，容量采用原厂接口定义及实测单位，禁止按电芯数量倍乘。集中验收时在同一采样轮次核对两路电芯、整包电压、SOC、USB 供电及系统充电状态。`BATT_ADSP_GAUGE_INIT` 对固件侧读数的影响和 HakiOS 可使用的实测充电状态来源仍待验证。
