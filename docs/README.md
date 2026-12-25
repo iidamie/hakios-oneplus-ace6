@@ -37,6 +37,7 @@
 - [PLQ110 定位服务 Mach 发送阻塞](progress/motion-24.md)
 - [PLQ110 定位服务退出链路与冷页写入](progress/motion-25.md)
 - [PLQ110 定位服务依赖的 IOKit 注册与返回状态](progress/motion-26.md)
+- [PLQ110 FairPlay 初始化与定位同步阻塞源码分析](progress/motion-27.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [功能待办](backlog/README.md)
 
