@@ -59,6 +59,10 @@ DIRECT_STAGE1="$PWD/out/stage1" bash tools/build-direct-metal.sh out/direct-meta
 
 Direct Metal 打包识别 PLQ110 手电筒内核后，将桥接库装入辅助卷并在 XNUP 启动参数中加入 `torch=3`。`--no-torch` 可用于单独对照，复用现有 System03 和 Boot 卷。 [驱动与验证记录](progress/torch-01.md)
 
+### System03 环境传感器
+
+将从本机导出的 PLQ110 SSC 注册表放到 `hackios-xnu-kernel/ios26-work/inputs/ace6-ssc.bin`，或在打包时传入 `--ssc-registry`。UFS 启动包会把注册表、环境传感器标记和 AA605 自动亮度配置库放入辅助卷。检查 XNUP 清单的 `environment` 条目，并复用已部署的 System03。[环境传感器与验证范围](progress/environment-14.md)
+
 ## 7. 宿主验证
 
 ```bash
