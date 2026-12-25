@@ -14,7 +14,7 @@
 
 System03 辅助卷中的 `fairplayd.H2` 可执行文件与 23G90 原版逐字节一致。实际任务只增加了 `StandardOutPath`、`StandardErrorPath`，并将 `KeepAlive` 设为 false、`ThrottleInterval` 设为 600。四个 `MachServices` 均存在，未发现重复注册。motion-27 看到三次 bootstrap 签入，其中一个端口与 `com.apple.fairplayd.versioned` 请求目标匹配。
 
-`locationd` 的 `CLMescalSigner initInSilo:` 线程发送消息 ID 1203 时，目标端口由 PID 1 `launchd` 持有，服务标记为节流，队列计数为 6、队列上限为 6。发送阶段没有返回记录，也没有目标端取件记录。XNU 的 `ipc_mqueue_send()` 在队列达到 `imq_qlimit` 时进入发送等待，服务端退出或端口迁移只会在端口状态改变时唤醒等待者。当前配置让已经退出的 `fairplayd.H2` 端口继续由 launchd 持有，并把下一次重启延后到 600 秒，放大了这条同步等待链。
+`locationd` 的 `CLMescalSigner initInSilo:` 线程发送消息 ID 1203 时，目标端口由 PID 1 `launchd` 持有，服务标记为节流，队列计数为 6、队列上限为 6。发送阶段没有返回记录，也没有目标端取件记录。当前任务配置保留了服务注册并设定 600 秒重启节流。XNU 的发送等待和队列释放条件见后续源码复核。[motion-28](motion-28.md)
 
 ### workloop owner 与 Mach 发送线程是同一线程
 
