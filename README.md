@@ -21,18 +21,36 @@
 
 ## 2. 支持状态
 
-| 功能 | 已验证范围 |
-| --- | --- |
-| 引导与返回 | RAM 引导进入桌面，五指长按返回 Android |
-| 触控与截图 | 主屏滑动、物理按键触发截图、照片 App 查看 |
-| Direct Metal | 桌面滑动、QQ 球球人画面 |
-| Iris 视频硬解 | H.264、HEVC 样片逐帧核对至 1080p，Safari 录得 720p H.264 硬解会话 |
-| Iris 视频硬编 | H.264 320×192，60 帧码流通过 FFmpeg 复解。HEVC 编码使用软件路径 |
-| UFS 存储 | System 切根、APFS Data 挂载和退出回写 |
-| 运行态 USB | 双向传输校验、本地 IPA 分块传输 |
-| 应用兼容性 | 酷安、QQ 安装和启动。其他页面与应用按场景验证 |
+✅ 支持　🟡 部分支持　❌ 暂不支持 / 不列入目标
 
-[真机验证记录](docs/progress/ace6-status.md) · [板级开发记录](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md) · [功能待办](docs/backlog/README.md)
+| 状态 | 功能 | 说明 |
+| :---: | --- | --- |
+| ✅ | 系统与基础应用 | PLQ110 可进入 iOS 26.6.2（23G90）的锁屏、主屏和设置常规页面，已验证 Safari 和照片等应用的部分使用场景 |
+| ❌ | 桌面小组件 | 桌面小组件尚未完成真机功能验收 |
+| ✅ | 双系统与数据保留 | 通过电脑经 USB 从 RAM 引导 iOS，五指长按返回 Android。UFS 配置使用只读 System 和可写 APFS Data，应用及数据可跨次启动保留。NVRAM 持久化需要显式启用。[UFS 记录](https://github.com/iidamie/hackios-xnu-kernel/blob/6625945fca7448c3e51dd6119aa66b160b69a5f0/devices/ace6/ufs/README.md) |
+| 🟡 | 图形与显示 | AA605 面板支持 120 Hz 刷新，Adreno 830 提供 Direct Metal 硬件渲染，DPU 支持部分视频与 RGB 图层的硬件合成。桌面及 QQ 球球人场景已有真机验证，部分交互仍有长帧，RGB10 前景合成尚未完成真机验收。[显示记录](docs/progress/ace6-status.md#system03-显示刷新时序验收) · [DPU 记录](docs/progress/dpu-composition-01.md) |
+| ✅ | 亮度与手电筒 | 面板亮度滑块、控制中心手电筒开关与调档可用。手电筒已验证最高档持续亮灯并手动关闭。面板硬件休眠与唤醒已在启用 `ace6_panel_sleep=1` 的启动包验证。[面板记录](docs/analysis/aa605-panel-power.md) · [手电筒记录](docs/progress/torch-01.md) |
+| ✅ | 触摸与按键 | 多点触控、电源键、音量键和按键组合截图可用，可在照片 App 中查看截图 |
+| ❌ | 锁屏密码 | 锁屏界面可用，尚无通过真机验收的密码设置与验证 |
+| 🟡 | 声音与触感 | 已验证双扬声器外放、内置麦克风录音回放及 PMIH010X 触感反馈。语音备忘录提前停止仍待解决。[麦克风记录](docs/analysis/microphone-01.md) · [触感记录](docs/progress/haptics-01.md) |
+| ✅ | Wi-Fi | 已验证联网、局域网双向传输、下行带宽修复及自动重连。[联网与重连记录](docs/progress/ace6-status.md#system03-wi-fi-重连验证) |
+| ❌ | 蜂窝网络 | SIM 驻网、移动数据、通话和短信尚未完成接入 |
+| ❌ | 隔空投送 | 尚无通过真机验收的设备发现与文件互传 |
+| ❌ | 屏幕镜像 | 尚无通过真机验收的系统无线投屏 |
+| ❌ | 屏幕录制 | 尚无通过真机验收的控制中心录屏 |
+| ❌ | 无线 CarPlay | 尚无通过真机验收的车机连接 |
+| ❌ | 相机 | 前后摄预览、拍照和录像尚未完成接入 |
+| 🟡 | 视频与网页 | Safari 可浏览网页与播放在线视频，已观察到 720p H.264 硬解。Iris 的 H.264、HEVC 硬解样片已验证至 1080p，H.264 硬编用 320×192 样片验收，HEVC 编码使用软件路径。[视频记录](docs/progress/ace6-status.md#system03-视频编解码与-safari-合成) |
+| ✅ | 应用安装 | 启用 TrollStore 的 UFS 包支持从「文件」安装本地 IPA，也可经运行态 USB 分块传输并安装。酷安与 QQ 已验证安装和启动，具体页面与其他应用按场景验收 |
+| ✅ | 运行态 USB | 已通过双向各 65,536 字节的完整性校验，并用于传输本地 IPA |
+| 🟡 | 传感器 | 含 PLQ110 SSC 注册表的启动包已验证加速度计、陀螺仪、原始磁场和六轴姿态的 CoreMotion 数据，以及 Safari 左右自动横屏。SSC 磁场校准与九轴四元数已验证到驱动接口。环境光、自动亮度和接近检测仍待验收。[自动旋转](docs/progress/motion-11.md) · [磁场与姿态](docs/progress/motion-14.md) |
+| 🟡 | 电池与温控 | CPU 与 GPU 动态调频和温控限频已有真机记录，早期板级载荷已验证电量读数与显示。iOS 26 的充电状态与热插拔尚待验收。[板级电量记录](https://github.com/iidamie/hackios-xnu-kernel/blob/6625945fca7448c3e51dd6119aa66b160b69a5f0/devices/ace6/power/README.md) |
+| ❌ | 蓝牙与定位 | 蓝牙配对、音频与卫星定位尚无可用链路。系统指南针未通过验收，定位服务设置页可能卡住，定位专项暂缓。[运动驱动记录](docs/progress/motion-14.md) |
+| ❌ | FairPlay 与 App Store | 原生 FairPlay 与 App Store 暂不支持，FairPlay 专项暂缓 |
+
+[真机验证记录](docs/progress/ace6-status.md) · [更新日志](CHANGELOG.md) · [功能待办](docs/backlog/README.md)
+
+表格结构参考 [REDMI K90 支持状态](https://github.com/iola1999/hackios-redmi-k90-annibale/blob/c5eb16fccc6373fd8ec1fc1eb45b5529032928f4/README.md#2-支持状态)，版权与许可见 [K90 文档许可证](licenses/K90-board.LICENSE)。
 
 ## 3. 体验与安装
 
