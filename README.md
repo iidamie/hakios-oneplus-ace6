@@ -43,7 +43,7 @@
 | 🟡 | 视频与网页 | Safari 可浏览网页与播放在线视频，已观察到 720p H.264 硬解。Iris 的 H.264、HEVC 硬解样片已验证至 1080p，H.264 硬编用 320×192 样片验收，HEVC 编码使用软件路径。[视频记录](docs/progress/ace6-status.md#system03-视频编解码与-safari-合成) |
 | ✅ | 应用安装 | 启用 TrollStore 的 UFS 包支持从「文件」安装本地 IPA，也可经运行态 USB 分块传输并安装。酷安与 QQ 已验证安装和启动，具体页面与其他应用按场景验收 |
 | ✅ | 运行态 USB | 已通过双向各 65,536 字节的完整性校验，并用于传输本地 IPA |
-| 🟡 | 传感器 | 含 PLQ110 SSC 注册表的启动包已验证加速度计、陀螺仪、原始磁场和六轴姿态的 CoreMotion 数据，以及 Safari 左右自动横屏。SSC 磁场校准与九轴四元数已验证到驱动接口。环境光、自动亮度和接近检测仍待验收。[自动旋转](docs/progress/motion-11.md) · [磁场与姿态](docs/progress/motion-14.md) |
+| 🟡 | 传感器 | 含 PLQ110 SSC 注册表的启动包已验证加速度计、陀螺仪、原始磁场和六轴姿态的 CoreMotion 数据，以及 Safari 左右自动横屏。SSC 磁场校准与九轴四元数已验证到驱动接口。接近熄屏与恢复已通过真机测试，环境光上报待确认，自动亮度开关缺失。[自动旋转](docs/progress/motion-11.md) · [磁场与姿态](docs/progress/motion-14.md) · [环境光与接近](docs/progress/environment-01.md) |
 | 🟡 | 电池与温控 | CPU 与 GPU 动态调频和温控限频已有真机记录，早期板级载荷已验证电量读数与显示。iOS 26 的充电状态与热插拔尚待验收。[板级电量记录](https://github.com/iidamie/hackios-xnu-kernel/blob/6625945fca7448c3e51dd6119aa66b160b69a5f0/devices/ace6/power/README.md) |
 | ❌ | 蓝牙与定位 | 蓝牙配对、音频与卫星定位尚无可用链路。系统指南针未通过验收，定位服务设置页可能卡住，定位专项暂缓。[运动驱动记录](docs/progress/motion-14.md) |
 | ❌ | FairPlay 与 App Store | 原生 FairPlay 与 App Store 暂不支持，FairPlay 专项暂缓 |
