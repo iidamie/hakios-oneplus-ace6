@@ -44,6 +44,7 @@
 - [PLQ110 环境光与接近传感器](progress/environment-01.md) · [前置光感与自动亮度开关](progress/environment-02.md) · [自动亮度服务注册排查](progress/environment-03.md) · [环境光 HID 与 IORegistry 注册](progress/environment-04.md) · [自动亮度收样与面板写入排查](progress/environment-05.md) · [自动亮度目标与显示因子排查](progress/environment-06.md) · [冷启动显示状态交接](progress/environment-07.md) · [冷启动自动亮度真机验证](progress/environment-08.md) · [原厂响应对照与浮点照度](progress/environment-09.md)
 - [AA605 面板关屏与唤醒取证](analysis/aa605-panel-power.md)
 - [AA605 光度标定与控制中心亮度](progress/environment-10.md)
+- [AA605 真机 Apollo 亮度映射](progress/environment-11.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作
