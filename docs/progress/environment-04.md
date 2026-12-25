@@ -17,4 +17,9 @@ PLQ110 / iOS 23G90 的诊断启动通过 USB 双向校验，返回 Android 前�
 - `tools/tests/test-ace6-als-registry.py` 在 Clang++ 和 G++ 下通过 ASan/UBSan 回归，覆盖权限、冲突、重复注册、所有者退出、SSC 重连和停机释放。
 - 用户态 `tools/test-environment-hid.py` 验证真实 ID 传入、绑定失败重试、provider 就绪前的注册门控和绑定前的事件门控。`tools/test-input.py` 与 `tools/test-motion-hid.py` 通过。
 - 23G90 内核构建完成，共编译 96 个单元。真机候选沿用已验收的 USB、Wi-Fi 和其他内核对象，只重链接光感注册链路中的三个对象。复用 System03、Boot、Stage1、SSC 配置和原启动参数。arm64e HID 库编译、APFS 及 XNUP 回读通过。
-- 诊断启动已确认返回 Android。候选准备完成时宿主未检测到 ADB 或 Fastboot 设备，候选真机验收待设备重连。验收需记录 HID ID 回查命中、CoreBrightness 内置 ALS 就绪，并在开启自动亮度且保持滑块不动时确认遮挡与补光能改变面板亮度，同时复查接近熄屏与恢复。
+
+## 修复候选真机结果
+
+- PLQ110 / iOS 23G90 完成一次 RAM 启动。USB 双向各校验 65,536 字节，采集 52 份控制台快照，随后确认 Android 启动完成。
+- 第一条探针在 HID 创建后、属性枚举完成前执行，尚未命中且派发计数为零。枚举完成后捕获的 21 次匹配均返回 `match=1 same=1`。最后一条记录累计派发 94 个样本，捕获的照度范围为 0–63.502 lux。
+- 原生 CoreBrightness 确认内置显示 ALS 就绪并重新应用 `DisplayBrightnessAuto`，AABC 报告 `enabled=true`、`active=true`。启用时的可信照度仍为 `-1`，本次采集未获得后续可信照度或随光照变化的 DBV 证据。当前载荷的简略 DBV 日志不覆盖全范围亮度写入，实际调光效果待观察结果确认。日志确认了首次接近事件派发，接近熄屏与恢复的本轮回归仍待确认。
