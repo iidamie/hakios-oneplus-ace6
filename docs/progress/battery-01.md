@@ -21,5 +21,4 @@ Clang 与 GCC 的 ASan/UBSan 回归通过，覆盖标准 GET、签名电流转�
 
 ### 后续
 
-- PLQ110 Android 的电池属性由 Oplus 电量计体系发布。`SN28Z729` 位于 GPIO66/67 对应的 `0x984000` I²C 控制器，地址 `0x55`。Ace 6 的 V52/V53 已验证其只读字事务、原始测量和百分比发布。后续从独立电量计恢复电池读数，保留原始整包电压与单电芯电压的区别。[V52/V53 电量计记录](../../hackios-xnu-kernel/devices/ace6/power/README.md)
-- 原厂 HAL 源码还有 ADSP 电量计初始化入口。其对本机 GET 读数的影响仍待确认。充电状态继续追踪 PLQ110 的原厂来源，USB 在线、电压和输入电流仅作为外部供电属性使用。
+- `battery-02` 已从实机 Android 模块查到 SN28Z729 电量计、ADSP 初始化及原厂 UI 充电状态的各自来源。[原厂模块分析](../analysis/battery-02.md)

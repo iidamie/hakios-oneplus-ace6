@@ -7,6 +7,7 @@
 - [ADSP PAS 关停调查与历次试验](progress/adsp-pas-shutdown.md)
 - [PLQ110 ADSP 公共层与驱动生命周期](progress/adsp-01.md)
 - [PLQ110 电池与 USB 供电状态](progress/battery-01.md)
+- [PLQ110 原厂电量计与充电状态](analysis/battery-02.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)

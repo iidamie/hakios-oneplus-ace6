@@ -6,6 +6,6 @@
 - 按不同 PLQ110 硬件和存储配置补充 UFS、无线网络与返回 Android 的复测记录。
 - 补验 AA605 自动亮度在小幅照度变化、独立触控遮挡及手动亮度切换时的行为。原厂强光高亮的进入、退出和限幅仍待接入。[环境传感器验证范围](../progress/environment-14.md) · [亮度标定与强光高亮证据](../progress/environment-11.md)
 - ADSP PAS 关停超时保持未解决，专项真机试验暂停。恢复时从 READY 至接管阶段的原厂状态对照切入。[ADSP 调查](../progress/adsp-pas-shutdown.md)
-- 接入 PLQ110 的 SN28Z729 电量计并确认原厂充电状态来源。PMIC GLINK 已观察到 USB 供电状态断开并恢复，电量、充电状态及系统电源界面仍待验收。[电池驱动记录](../progress/battery-01.md)
+- 接入 PLQ110 SN28Z729 电量计，区分整包电压与电芯电压。PMIC GLINK 已观察到 USB 供电断开并恢复，电池遥测、HakiOS 充电状态及系统电源界面仍待验收。[电池驱动记录](../progress/battery-01.md) · [原厂模块分析](../analysis/battery-02.md)
 
 当前可用范围以[真机验证记录](../progress/ace6-status.md)为准。
