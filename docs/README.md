@@ -46,6 +46,7 @@
 - [AA605 光度标定与控制中心亮度](progress/environment-10.md)
 - [AA605 真机 Apollo 亮度映射](progress/environment-11.md)
 - [PLQ110 自动亮度响应分段验证](progress/environment-12.md)
+- [PLQ110 自动亮度下降渐变校准](progress/environment-13.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作
