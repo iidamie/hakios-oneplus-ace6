@@ -25,6 +25,7 @@
 - [PLQ110 电池健康与用量查询](progress/battery-17.md)
 - [PLQ110 PowerLog 启动与电池页面](progress/battery-18.md)
 - [PLQ110 PowerLog 启动和用量数据交接](progress/battery-19.md)
+- [PLQ110 PowerLog 启动取证](progress/battery-20.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
