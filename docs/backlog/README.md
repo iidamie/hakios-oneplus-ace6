@@ -6,6 +6,6 @@
 - 按不同 PLQ110 硬件和存储配置补充 UFS、无线网络与返回 Android 的复测记录。
 - 补验 AA605 自动亮度在小幅照度变化、独立触控遮挡及手动亮度切换时的行为。原厂强光高亮的进入、退出和限幅仍待接入。[环境传感器验证范围](../progress/environment-14.md) · [亮度标定与强光高亮证据](../progress/environment-11.md)
 - ADSP PAS 关停超时保持未解决，专项真机试验暂停。恢复时从 READY 至接管阶段的原厂状态对照切入。[ADSP 调查](../progress/adsp-pas-shutdown.md)
-- PLQ110 已通过 GENI 硬件 I²C 持续采集双电芯电压、整包电压和 SOC。待建立可靠的充电状态来源，并验收 USB 热插拔和系统电源界面。[硬件 I²C 验收](../progress/battery-06.md) · [双电芯容量](../progress/battery-07.md) · [原厂模块分析](../analysis/battery-02.md)
+- PLQ110 已验证 GENI 电量计持续采样、Darwin 容量字段和 USB 插拔时的电源类型切换。待建立实际充电状态来源，验收系统电源详情页，并补齐插拔时序数据。[容量与供电热插拔](../progress/battery-08.md) · [供电切换延迟](../progress/battery-09.md) · [原厂模块分析](../analysis/battery-02.md)
 
 当前可用范围以[真机验证记录](../progress/ace6-status.md)为准。

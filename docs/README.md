@@ -14,6 +14,7 @@
 - [PLQ110 电量计硬件 I²C 控制器](progress/battery-06.md)
 - [PLQ110 双电芯容量和循环次数](progress/battery-07.md)
 - [PLQ110 原厂容量口径与 Darwin 电源状态](progress/battery-08.md)
+- [PLQ110 USB 供电状态切换延迟](progress/battery-09.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
