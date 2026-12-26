@@ -4,7 +4,7 @@
 
 ## 原厂依据
 
-- 运行时设备树中的 `oplus,dischg-gpio = <0x6ae 0x06 0x00>` 指向 `pm8550vs_j` 下的 GPIO 控制器。控制器位于 SPMI SID9，GPIO6 对应 PPID `0x988`。原厂 `dischg_enable` 与 `dischg_disable` pinctrl 状态使用 normal function、VIN0、无上拉下拉、6 mA 输出、GPIO 输出模式和高／低电平。
+- 运行时设备树中的 `oplus,dischg-gpio = <0x6ae 0x06 0x00>` 指向 SPMI SID9 的 `pm8550vs_j`。本轮曾把控制器首个 GPIO 的地址和设备树驱动强度枚举当成 GPIO6 的寄存器值。[battery-42](battery-42.md) 根据原厂真机读回更正为 PPID `0x98d`、低驱动强度寄存器值 `1` 和输入输出模式。原厂配置使用 normal function、VIN0、无上拉下拉和推挽输出。
 - 本机 `/vendor_dlkm/lib/modules/oplus_chg_v2.ko` 的 `oplus_chg_vb_get_usb_dischg_status` 反汇编显示原厂状态读取调用 `gpio_to_desc()` 与 `gpiod_get_raw_value()`。驱动因此把 GPIO `RT_STS` 作为实际电平，并与 `OUT_SOURCE_CTL` 锁存值分开检查。
 - 实现使用公共 SPMI v7 arbiter 查找 PPID 和写入所有权。未获 AP 写入权时仍可读取观察通道，但写入接口拒绝操作。GPIO 身份、每个寄存器的 ACK 和读回以及最终实际电平都必须匹配。
 
