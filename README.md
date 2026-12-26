@@ -44,7 +44,7 @@
 | ✅ | 应用安装 | 启用 TrollStore 的 UFS 包支持从「文件」安装本地 IPA，也可经运行态 USB 分块传输并安装。酷安与 QQ 已验证安装和启动，具体页面与其他应用按场景验收 |
 | ✅ | 运行态 USB | 已通过双向各 65,536 字节的完整性校验，并用于传输本地 IPA |
 | 🟡 | 传感器 | 已验证加速度计、陀螺仪、原始磁场、六轴姿态及 Safari 左右自动横屏，SSC 磁场校准与九轴四元数已验证到驱动接口。前置光感自动亮度、接近熄屏和恢复已在 PLQ110 真机验证，随 SSC 注册表一并打包。[自动旋转](docs/progress/motion-11.md) · [磁场与姿态](docs/progress/motion-14.md) · [环境光与接近](docs/progress/environment-14.md) |
-| 🟡 | 电池与温控 | CPU 与 GPU 动态调频和温控限频已有真机记录，早期板级载荷已验证电量读数与显示。iOS 26 的充电状态与热插拔尚待验收。[板级电量记录](https://github.com/iidamie/hackios-xnu-kernel/blob/6625945fca7448c3e51dd6119aa66b160b69a5f0/devices/ace6/power/README.md) |
+| 🟡 | 电池与温控 | CPU 与 GPU 动态调频和温控限频已有真机记录。iOS 26.2 开发载荷已验证两路电芯电压、整包电压、SOC 的持续采样和 USB 供电遥测。充电状态与热插拔尚待验收。[双电芯电量计记录](docs/progress/battery-05.md) |
 | ❌ | 蓝牙与定位 | 蓝牙配对、音频与卫星定位尚无可用链路。系统指南针未通过验收，定位服务设置页可能卡住，定位专项暂缓。[运动驱动记录](docs/progress/motion-14.md) |
 | ❌ | FairPlay 与 App Store | 原生 FairPlay 与 App Store 暂不支持，FairPlay 专项暂缓 |
 
