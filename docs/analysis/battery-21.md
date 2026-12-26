@@ -11,10 +11,13 @@
 
 已经确认缺少性能管理状态的原厂通知生产者，以及电池包序列号的发布缺口。现有日志没有设置页使用的 IOPS 字段、性能管理状态或健康偏好读写结果，尚不能确认现场先命中哪条分支，也不能把缺少序列号作为已经确认的唯一根因。原厂 SOH 和 Apple 最大容量字段的含义需要分别保留。
 
+后续反汇编确认，原厂 `thermalmonitord` 的 `ContextualClampController` 读取机型配置的 `batteryParams` 和 `usesAgingController`，再检查平台配置标志，通过后才在 `0x100039a74` 创建 `AgingController`。恢复任务定义并不能保证此分支成立。`powerd` 在解锁后的另一条回退路径读取 PowerLog 偏好中的健康字段。设置页读取性能管理状态时使用 `systemgroup.com.apple.powerlog` 的容器。两条回退路径仍需结合真实发布结果检查。[battery-22](../progress/battery-22.md)
+
 ## 电池用量
 
 - `BatteryUsageUI` 在 `0xacb4` 调用 `PLBatteryUsageUIQuery`，后者进入 client ID 50 的 `PLQueryRegistered`。PowerLog 同步请求使用 `com.apple.powerlog.plxpclogger.xpc`。`PerfPowerServices` 的入口在 `0x100000884` 调用 `+[PowerlogCore setupCore]`，`PLXPCRelay` 在 `0x1dbd1d504` 建立 Lite 侧监听并用 Extended 端点转发。
 - 原厂 `launchd` 从 `/System/Library/xpc/launchd.plist` 读取 `LaunchDaemons`。上轮真机日志确认 RAM 缓存目录挂载成功。离线回读确认 Lite 和 Extended 的原厂任务定义都在实际 RAM 缓存。Lite 的实体任务文件缺失，当前尚无指向必须同时存在实体文件的调用证据。既有实机采样仍未捕获生产者、用量数据库或 Extended 交接文件。SpringBoard 的同步等待能证明客户端正在等待，无法区分任务导入失败、启动失败或进入监听前退出。
+- 后续对实际载荷使用的 XNU 反汇编确认，`exec_deny` 默认值精确匹配 `PerfPowerServices` 的程序名，`exec_extract_strings()` 在 `0xfffffff007923a0c` 返回 `EPERM`，早于 Lite 入口与 XPC 监听。该载荷没有显式覆盖此参数。这个拒绝点已在打包入口修正。此前未标目标的 `posix_spawn` 错误仍无法逐条归因。[battery-22](../progress/battery-22.md)
 
 ## 核对范围
 
