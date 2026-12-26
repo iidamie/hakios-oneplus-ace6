@@ -11,6 +11,7 @@
 - [PLQ110 双电芯电量计驱动](progress/battery-03.md)
 - [PLQ110 电量计总线忙发生阶段](progress/battery-04.md)
 - [PLQ110 电量计重复 START 时序](progress/battery-05.md)
+- [PLQ110 电量计硬件 I²C 控制器](progress/battery-06.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
