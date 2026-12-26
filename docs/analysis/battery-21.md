@@ -14,6 +14,7 @@
 - **通知生产者。** `thermalmonitord` 以 `hw.model` 选择 `/System/Library/ThermalMonitor/<model>-Info.plist`。回读实际 System03，目录中只有与原厂文件逐字节一致的 `V53AP-Info.plist`。其 `contextualClampParams` 包含 `batteryParams`，但缺少创建 `AgingController` 所需的 `usesAgingController`。原厂创建分支还检查平台标志。运行中的 `AgingController` 依据电池阻抗指标与意外断电计数更新状态，并通知 PPM。直接恢复任务无法满足这些条件。
 - **性能管理偏好。** 已从原厂 `PowerlogLiteOperators` 方法表及 selector 桩连通通知回调（`0x21f8b74b8`）、`logEventForwardMitigationStateWithState:userDisabled:`（`0x21f8a668c`）与 `setMitigationStateDefault:`（`0x21f8b7708`）。收到通知时读取状态，未走用户禁用分支时，状态缺失或改变才以 `setObject:forKey:saveToDisk:` 持久化到 `perfManagementState`。五指返回 Android 后，对未挂载的 Data 卷做了限量只读回读。PowerLog 容器中的 `com.apple.powerlogd.plist` 实际保存 `perfManagementState = 0`，未发现该域的 ByHost 文件。结合运行中的通知状态 `0` 和当前源码未提供 `ApplePPM.CPMSSupported`，已定位设置页的第一道阻塞。`batteryDataUnavailable` 在 `0x449b8` 遇到管理状态 `0` 时直接返回数据不可用。
 - **健康数据回退。** `powerd` 的 `0x100015c28` 路径检查首次解锁，再从同一 PowerLog 容器的偏好域取 `BatterySerial`、`MaximumCapacityPercent`、`batteryServiceFlags` 和 `batteryServiceRecommended`。回读中这四项也缺失。它们会影响后续健康数据回退和缓存比对，修复性能管理状态的生产链后仍需核对授权调用方的 IOPS 结果。
+- **硬件输入。** 原厂 `powerd` 在 `0x10004d050` 从 `BatteryData.Qmax` 读取化学容量，设置页的 `isQMaxUnknown` 读取 IOPS 健康状态与服务标志。`thermalmonitord` 则在 `0x100034b14` 读取 `WeightedRa`，并在 `0x100034fa8` 查找带 `IOPMUBootUPOCounter` 的启动计数来源。Qmax、循环次数与 SOH 都无法报出后两项。原厂 Android 对照和 Qmax 接入见 [battery-23](../progress/battery-23.md)。
 
 ## 电池用量
 
