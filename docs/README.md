@@ -48,6 +48,7 @@
 - [PLQ110 USB 供电状态发布与 SDP 充电阻塞](progress/battery-40.md)
 - [PLQ110 GENI 等待、放电 GPIO 与 SDP 启动保护](progress/battery-41.md)
 - [PLQ110 SPMI APID 与 SDP 保护通道](progress/battery-42.md)
+- [PLQ110 放电 GPIO 初始化与 ADC5 完成条件](progress/battery-43.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
