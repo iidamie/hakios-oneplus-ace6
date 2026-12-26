@@ -6,6 +6,6 @@
 - 按不同 PLQ110 硬件和存储配置补充 UFS、无线网络与返回 Android 的复测记录。
 - 补验 AA605 自动亮度在小幅照度变化、独立触控遮挡及手动亮度切换时的行为。原厂强光高亮的进入、退出和限幅仍待接入。[环境传感器验证范围](../progress/environment-14.md) · [亮度标定与强光高亮证据](../progress/environment-11.md)
 - ADSP PAS 关停超时保持未解决，专项真机试验暂停。恢复时从 READY 至接管阶段的原厂状态对照切入。[ADSP 调查](../progress/adsp-pas-shutdown.md)
-- PLQ110 已验证 GENI 电量计持续采样、Darwin 容量字段和三轮 USB 拔插的供电类型切换。充电策略候选和电池详情属性已完成宿主回归。待对照原厂与 HakiOS 的实际充电、暂停及充满状态，并检查 powerd、IOPS 和设置详情页对循环次数、容量、首次使用日期与健康度的读取。物理插拔至界面更新的精确耗时也待验证。[插拔时序](../progress/battery-10.md) · [原厂充电状态](../analysis/battery-11.md) · [充电一致性与详情](../progress/battery-15.md)
+- PLQ110 已验证 GENI 采样、Darwin 容量字段、USB 拔插时 IOPS 的供电切换和返回 Android。模式 5 在 HakiOS 中观察到的充电状态与原厂 CDP 对照不一致，实际充电、暂停和充满仍待验收。设置的电池健康与用量卡片持续加载，电池健康的字典结构已完成宿主修复，仍需验证服务应答、PowerLog 数据库和两个页面的最终显示。[真机验收](../progress/battery-16.md) · [电池健康与用量查询](../progress/battery-17.md)
 
 当前可用范围以[真机验证记录](../progress/ace6-status.md)为准。
