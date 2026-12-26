@@ -18,6 +18,7 @@
 - [PLQ110 原厂 USB 输入检测与状态发布](progress/battery-10.md)
 - [PLQ110 原厂充电状态来源与真机对照](analysis/battery-11.md)
 - [PLQ110 原厂充电状态只读协议与宿主回归](progress/battery-12.md)
+- [PLQ110 Darwin 供电与充电状态发布](progress/battery-13.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
