@@ -1,0 +1,22 @@
+# battery-21 · 23G90 电池页面加载条件
+
+在宿主反汇编原厂 23G90 的 `BatteryUsageUI`、`powerd`、`thermalmonitord`、`launchd`、`PerfPowerServices` 及其框架，用 Mach-O 方法表、selector 引用和字典键核对调用边界。真机证据沿用 [battery-19](../progress/battery-19.md) 和 [battery-20](../progress/battery-20.md)。本轮未生成新启动载荷或启动 Darwin。
+
+## 电池健康
+
+- `BatteryHealthUIController.specifiers` 在 `0x2215c` 调用 `batteryDataUnavailable`，然后选择启动或清除转圈。转圈定时器每五秒请求重新加载。决定性条件位于 `BatteryUIResourceClass.batteryDataUnavailable`（`0x44998`）。
+- 性能管理状态为 `0` 时直接返回数据不可用。支持 CPMS 时，状态读取返回 `4`。其余设备先读取 `com.apple.thermalmonitor.ageAwareMitigationState` 的通知状态，再回退到 PowerLog 偏好项 `perfManagementState`。这两条路径接受的值为 `1–3`。`thermalmonitord` 的 `AgingController` 注册该通知，并在 `0x100025534` 更新状态。原厂 23G90 有该任务，System03 的实体任务目录、缓存和 battery-20 隔离载荷的 RAM 缓存均无该任务。原厂可执行文件仍在 System03，离线回读的字节一致。
+- 健康详情通过 `IOPSCopyPowerSourcesByType(1)` 读取第一个内置电源的 `Battery Service State`、`Battery Service Flags` 和 `Maximum Capacity Percent`。服务状态缺失时返回 `-1`，服务状态 `7` 也会进入等待。原生代码同时处理 QMax 未知、最大容量缺失和硬件认证状态未知等情况，是否继续等待取决于原厂分支。之前独立探针的 `IOPSGetBatteryHealthState` 权限错误与此处的字段读取分属不同接口。
+- `powerd` 在 `0x100013ab4` 处理健康状态。从读取函数拿不到任何健康数据时，`0x100013bd8` 分支生成 `Battery Service State = 7`、`Battery Service Flags = 0x23`，没有在该分支生成最大容量。读取函数会检查已有健康数据，并在适用路径检查首次解锁及迁移数据。已有健康记录的计算路径还会对照电量计的 `Serial` 和缓存的 `Battery Serial`。Ace 6 目前发布真实容量、循环与原厂 SOH，但没有发布电池包序列号。原厂 Android 模块 `oplus_sn28z729_get_batt_sn` 有从 `0x4c` 读取 19 字节的路径，本次在原厂 Android 用 root 只读查询 `battery_sn` 和 `batt_ic_sn` 均得到空内容。尚无可用的真值可发布。
+
+已经确认缺少性能管理状态的原厂通知生产者，以及电池包序列号的发布缺口。现有日志没有设置页使用的 IOPS 字段、性能管理状态或健康偏好读写结果，尚不能确认现场先命中哪条分支，也不能把缺少序列号作为已经确认的唯一根因。原厂 SOH 和 Apple 最大容量字段的含义需要分别保留。
+
+## 电池用量
+
+- `BatteryUsageUI` 在 `0xacb4` 调用 `PLBatteryUsageUIQuery`，后者进入 client ID 50 的 `PLQueryRegistered`。PowerLog 同步请求使用 `com.apple.powerlog.plxpclogger.xpc`。`PerfPowerServices` 的入口在 `0x100000884` 调用 `+[PowerlogCore setupCore]`，`PLXPCRelay` 在 `0x1dbd1d504` 建立 Lite 侧监听并用 Extended 端点转发。
+- 原厂 `launchd` 从 `/System/Library/xpc/launchd.plist` 读取 `LaunchDaemons`。上轮真机日志确认 RAM 缓存目录挂载成功。离线回读确认 Lite 和 Extended 的原厂任务定义都在实际 RAM 缓存。Lite 的实体任务文件缺失，当前尚无指向必须同时存在实体文件的调用证据。既有实机采样仍未捕获生产者、用量数据库或 Extended 交接文件。SpringBoard 的同步等待能证明客户端正在等待，无法区分任务导入失败、启动失败或进入监听前退出。
+
+## 核对范围
+
+- 重读 battery-19、battery-20 及隔离载荷。命令行正文为 978 字节，按同一 Stage1 规则添加 42 字节前缀后为 1020 字节，距 1023 字节上限还有 3 字节。运行中的完整 `kern.bootargs` 读取仍待采集。
+- 宿主已编译并链接只读观察器。使用与设置页相同的 IOPS 读取入口，记录三个健康字段和通知状态，独立记录 PowerLog 端点查找和进程。查询在线程中运行，单个同步查询阻塞时其余采样仍可继续。后续集中验收需将该输出与原厂服务的启动、退出和用量请求应答关联。
