@@ -4,6 +4,8 @@
 
 ## 电池健康
 
+后续确认了管理状态的首次发布、化学型号阈值和健康记录的首次解锁迁移，见 [battery-26](../progress/battery-26.md)。恢复专项暂缓。
+
 - `BatteryHealthUIController.specifiers` 在 `0x2215c` 调用 `batteryDataUnavailable`，然后选择启动或清除转圈。转圈定时器每五秒请求重新加载。决定性条件位于 `BatteryUIResourceClass.batteryDataUnavailable`（`0x44998`）。
 - 性能管理状态为 `0` 时直接返回数据不可用。支持 CPMS 时，状态读取返回 `4`。其余设备先读取 `com.apple.thermalmonitor.ageAwareMitigationState` 的通知状态，再回退到 PowerLog 偏好项 `perfManagementState`。这两条路径接受的值为 `1–3`。`thermalmonitord` 的 `AgingController` 注册该通知，并在 `0x100025534` 更新状态。原厂 23G90 有该任务，System03 的实体任务目录、缓存和 battery-20 隔离载荷的 RAM 缓存均无该任务。原厂可执行文件仍在 System03，离线回读的字节一致。
 - 健康详情通过 `IOPSCopyPowerSourcesByType(1)` 读取第一个内置电源的 `Battery Service State`、`Battery Service Flags` 和 `Maximum Capacity Percent`。服务状态缺失时返回 `-1`，服务状态 `7` 也会进入等待。原生代码同时处理 QMax 未知、最大容量缺失和硬件认证状态未知等情况，是否继续等待取决于原厂分支。之前独立探针的 `IOPSGetBatteryHealthState` 权限错误与此处的字段读取分属不同接口。
