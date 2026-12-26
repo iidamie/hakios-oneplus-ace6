@@ -41,6 +41,7 @@
 - [PLQ110 USB-C 温控保护状态机](progress/battery-33.md)
 - [PLQ110 SDP 保护动作协议计划](progress/battery-34.md)
 - [PLQ110 PM8550VS USB 放电 GPIO](progress/battery-35.md)
+- [PLQ110 SDP 受电状态与充电限制读回](progress/battery-36.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
