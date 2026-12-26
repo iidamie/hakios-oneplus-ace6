@@ -14,4 +14,4 @@ Direct Metal 打包入口用 `--battery-usage` 显式选择本轮功能，要求
 - PLQ110 真机运行 23G90 后仍复现页面持续加载。本轮仅验证了实际健康属性发布、健康服务存活和 SMC 枚举协议。观察器持续读到三个字典、SN28 满充容量 3191 mAh、循环 374 次和原厂 SOH 94%。`batteryintelligenced` 在可见采样中保持 PID 156，SMC 索引返回 `0xB8`，键数为零。
 - 进程采样没有捕获 `PerfPowerServices`、`PerfPowerServicesExtended`、`powerlogHelperd` 或 `powerdatad`。在观察器所查的容器路径下未发现用量数据库。SpringBoard 采样栈显示 PowerLog 卡在同步 XPC 回复等待。现有日志缺少对应 launchd 任务状态、进程退出原因和设置页的健康查询回复，不能由进程采样排除短时启动。
 - 离线读回确认 System03 的文件和缓存均缺少 Lite 任务，只有 RAM 缓存新增了该任务。原厂 Lite 任务的 `KeepAlive=true` 在本轮被移除，System03 的 Extended 任务也缺少原厂的 `KeepAlive.PathState`。需要恢复并集中验证这两项启动条件。
-- 82 份 CRC 校验控制台快照已归档。USB 双向各 64 KiB、Wi-Fi 关联、五指返回 Android 和原厂 SN28 驱动重绑定均已确认。
+- 82 份 CRC 校验控制台快照已归档。USB 双向各 64 KiB、Wi-Fi 关联、返回 Android 及原厂 SN28 驱动重绑定均已确认。该载荷禁用了定时返回，控制台未捕获返回手势。
