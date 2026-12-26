@@ -20,6 +20,7 @@
 - [PLQ110 原厂充电状态只读协议与宿主回归](progress/battery-12.md)
 - [PLQ110 Darwin 供电与充电状态发布](progress/battery-13.md)
 - [PLQ110 充电策略与电池详情](progress/battery-14.md)
+- [PLQ110 首次使用日期与充电状态一致性](progress/battery-15.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
