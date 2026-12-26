@@ -9,9 +9,11 @@
 - 健康详情通过 `IOPSCopyPowerSourcesByType(1)` 读取第一个内置电源的 `Battery Service State`、`Battery Service Flags` 和 `Maximum Capacity Percent`。服务状态缺失时返回 `-1`，服务状态 `7` 也会进入等待。原生代码同时处理 QMax 未知、最大容量缺失和硬件认证状态未知等情况，是否继续等待取决于原厂分支。之前独立探针的 `IOPSGetBatteryHealthState` 权限错误与此处的字段读取分属不同接口。
 - `powerd` 在 `0x100013ab4` 处理健康状态。从读取函数拿不到任何健康数据时，`0x100013bd8` 分支生成 `Battery Service State = 7`、`Battery Service Flags = 0x23`，没有在该分支生成最大容量。读取函数会检查已有健康数据，并在适用路径检查首次解锁及迁移数据。已有健康记录的计算路径还会对照电量计的 `Serial` 和缓存的 `Battery Serial`。Ace 6 目前发布真实容量、循环与原厂 SOH，但没有发布电池包序列号。原厂 Android 模块 `oplus_sn28z729_get_batt_sn` 有从 `0x4c` 读取 19 字节的路径，本次在原厂 Android 用 root 只读查询 `battery_sn` 和 `batt_ic_sn` 均得到空内容。尚无可用的真值可发布。
 
-已经确认缺少性能管理状态的原厂通知生产者，以及电池包序列号的发布缺口。现有日志没有设置页使用的 IOPS 字段、性能管理状态或健康偏好读写结果，尚不能确认现场先命中哪条分支，也不能把缺少序列号作为已经确认的唯一根因。原厂 SOH 和 Apple 最大容量字段的含义需要分别保留。
+`battery-22` 真机复现转圈时，普通观察器读到的通知状态为 `0`，IORegistry 同时有真实容量、循环和原厂 SOH。原厂 `Preferences` 具有 `com.apple.private.iokit.batterydata` 与 `com.apple.private.iokit.batteryhealthstate`。`powerd` 在 `0x10000c5f0–0x10000c620` 按前一项授权过滤 IOPS 健康字段。普通观察器看到的字段缺失和独立查询返回的权限错误只适用于该观察器。设置页的 IOPS 响应和尚待补齐的健康字段需要独立核对。原厂 SOH 和 Apple 最大容量字段的含义需要分别保留。[battery-22 真机结果](../progress/battery-22.md#验证)
 
-后续反汇编确认，原厂 `thermalmonitord` 的 `ContextualClampController` 读取机型配置的 `batteryParams` 和 `usesAgingController`，再检查平台配置标志，通过后才在 `0x100039a74` 创建 `AgingController`。恢复任务定义并不能保证此分支成立。`powerd` 在解锁后的另一条回退路径读取 PowerLog 偏好中的健康字段。设置页读取性能管理状态时使用 `systemgroup.com.apple.powerlog` 的容器。两条回退路径仍需结合真实发布结果检查。[battery-22](../progress/battery-22.md)
+- **通知生产者。** `thermalmonitord` 以 `hw.model` 选择 `/System/Library/ThermalMonitor/<model>-Info.plist`。回读实际 System03，目录中只有与原厂文件逐字节一致的 `V53AP-Info.plist`。其 `contextualClampParams` 包含 `batteryParams`，但缺少创建 `AgingController` 所需的 `usesAgingController`。原厂创建分支还检查平台标志。运行中的 `AgingController` 依据电池阻抗指标与意外断电计数更新状态，并通知 PPM。直接恢复任务无法满足这些条件。
+- **性能管理偏好。** 已从原厂 `PowerlogLiteOperators` 方法表及 selector 桩连通通知回调（`0x21f8b74b8`）、`logEventForwardMitigationStateWithState:userDisabled:`（`0x21f8a668c`）与 `setMitigationStateDefault:`（`0x21f8b7708`）。收到通知时读取状态，未走用户禁用分支时，状态缺失或改变才以 `setObject:forKey:saveToDisk:` 持久化到 `perfManagementState`。五指返回 Android 后，对未挂载的 Data 卷做了限量只读回读。PowerLog 容器中的 `com.apple.powerlogd.plist` 实际保存 `perfManagementState = 0`，未发现该域的 ByHost 文件。结合运行中的通知状态 `0` 和当前源码未提供 `ApplePPM.CPMSSupported`，已定位设置页的第一道阻塞。`batteryDataUnavailable` 在 `0x449b8` 遇到管理状态 `0` 时直接返回数据不可用。
+- **健康数据回退。** `powerd` 的 `0x100015c28` 路径检查首次解锁，再从同一 PowerLog 容器的偏好域取 `BatterySerial`、`MaximumCapacityPercent`、`batteryServiceFlags` 和 `batteryServiceRecommended`。回读中这四项也缺失。它们会影响后续健康数据回退和缓存比对，修复性能管理状态的生产链后仍需核对授权调用方的 IOPS 结果。
 
 ## 电池用量
 
@@ -21,5 +23,5 @@
 
 ## 核对范围
 
-- 重读 battery-19、battery-20 及隔离载荷。命令行正文为 978 字节，按同一 Stage1 规则添加 42 字节前缀后为 1020 字节，距 1023 字节上限还有 3 字节。运行中的完整 `kern.bootargs` 读取仍待采集。
-- 宿主已编译并链接只读观察器。使用与设置页相同的 IOPS 读取入口，记录三个健康字段和通知状态，独立记录 PowerLog 端点查找和进程。查询在线程中运行，单个同步查询阻塞时其余采样仍可继续。后续集中验收需将该输出与原厂服务的启动、退出和用量请求应答关联。
+- battery-19、battery-20 基线的命令行正文为 978 字节，按同一 Stage1 规则添加 42 字节前缀后为 1020 字节。battery-22 真机读取到的 `kern.bootargs` 为 1021 字节，关键电池与返回参数完整。[battery-22 真机结果](../progress/battery-22.md#验证)
+- 普通只读观察器已在真机取得电源列表、管理状态通知、PowerLog 端点与进程证据。返回后从未挂载的 Data 卷复核磁盘偏好，只记录管理状态值及健康字段是否存在。补充观察器已在宿主编译链接，可在后续统一验收中采集设备 `hw.model`、`ApplePPM` 及偏好的运行时落盘状态。
