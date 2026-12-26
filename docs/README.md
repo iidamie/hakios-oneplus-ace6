@@ -39,6 +39,7 @@
 - [PLQ110 SDP 策略与保护输入验证](progress/battery-31.md)
 - [PLQ110 USB-C 双路热敏电阻采样](progress/battery-32.md)
 - [PLQ110 USB-C 温控保护状态机](progress/battery-33.md)
+- [PLQ110 SDP 保护动作协议计划](progress/battery-34.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
