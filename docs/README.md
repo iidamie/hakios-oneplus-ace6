@@ -35,6 +35,7 @@
 - [PLQ110 USB 适配器类型与输入遥测](progress/battery-27.md)
 - [PLQ110 充电控制器状态发布](progress/battery-28.md)
 - [PLQ110 原厂有线充电启动链](analysis/battery-29.md)
+- [PLQ110 PMIC 有线充电控制传输](progress/battery-30.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
