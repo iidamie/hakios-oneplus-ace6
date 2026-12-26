@@ -43,6 +43,7 @@
 - [PLQ110 PM8550VS USB 放电 GPIO](progress/battery-35.md)
 - [PLQ110 SDP 受电状态与充电限制读回](progress/battery-36.md)
 - [PLQ110 SDP 电池认证、CV 记录与投票](progress/battery-37.md)
+- [PLQ110 SDP 用户暂停、温控、过压与动态 FV](progress/battery-38.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
