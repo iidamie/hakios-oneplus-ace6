@@ -1,5 +1,22 @@
 # 一加 Ace 6 更新日志
 
+## 开发中 Wi-Fi 日志遥测
+
+- 增加 root 只读 loader 日志游标、带序号和时间戳的用户态采集、本地环形缓存，以及局域网断线续传。电脑接收工具支持持久化应答、日志导出和离线缓存导入。
+- Clang／GCC ASan／UBSan、端到端宿主回归、iOS 工具交叉编译及 104 单元内核构建通过。手机端验收待完成。[验证范围](docs/progress/battery-54.md)
+
+## System03 SDP 充电
+
+- 接入 PLQ110 原厂 PMIC SET 通信、SN28 电池认证、CV 降额记录与 ICL/FCC/FV 投票，支持 SDP 冷启动和拔插恢复充电。
+- 接入 PMK8550 ADC5 双路连接器温感与 PM8550VS GPIO6 状态核验。修复后台限流采样错过有效期导致的保护停机，保留温控、认证及新附件代次检查。
+- PLQ110、23G90 已验证 500 mA ICL、600 mA 硬件 FCC、CHGR 恒流、IOPS 充电状态和 USB 双向传输。充满、用户暂停、极端温控及其他协议仍待验收。[发布范围](docs/progress/ace6-status.md#system03-电池与-usb-供电) · [最新真机记录](docs/progress/battery-53.md)
+
+## System03 电池与 USB 供电
+
+- 通过 PLQ110 原厂 QUP GENI 硬件 I²C 读取 SN28Z729，发布双电芯与整包电压、SOC、学习满充容量及循环次数。两路 Qmax 均有效时按原厂口径发布整包 Qmax。
+- 通过 PMIC 通知及原厂 USB 输入状态及时更新电源来源，分别发布 USB 适配器类型和实际输入功率。只读 CHGR 状态由模式 5 显式启用。
+- 恢复电池首页用量数据的 PowerLog 启动链路。历史用量曲线、PowerLog Extended 交接和电池健康详情仍待验收。[实机验证范围](docs/progress/ace6-status.md#system03-电池与-usb-供电)
+
 ## System03 环境光与自动亮度
 
 - 接入 PLQ110 前置环境光与接近传感器。光感通过 SSC 和 HID 送入 CoreBrightness，接近事件可触发熄屏和恢复。

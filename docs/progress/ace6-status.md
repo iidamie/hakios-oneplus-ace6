@@ -14,6 +14,16 @@ QQ 球球人修复通过缓冲区完成状态决定何时可复用 Metal 缓冲�
 
 上表为源码迁移前的真机结果。源码重组的宿主结果见[构建与回归](source-migration.md)，历次 bring-up 记录见[设备文档](https://github.com/iidamie/hackios-xnu-kernel/blob/bb5596d4b187def95ebc5303380de9f4c45dfaa0/devices/ace6/README.md)。
 
+## System03 电池与 USB 供电
+
+PLQ110、System03（iOS 26.6.2，23G90）已验证 GENI 硬件 I²C 的双电芯和整包电压、SOC、容量、循环次数与 Qmax，以及 PMIC 通知驱动的 USB 供电切换。电池首页可结束初始加载并显示原厂用量提示。[电量计验收](battery-27.md) · [电池用量](battery-22.md)
+
+SDP 充电使用 `ace6_battmgr=7`，由 `--battery-sdp-policy` 打包入口选择。原厂电池认证、CV 记录、温度分区和 ICL/FCC/FV 投票共同决定启动资格，逐笔确认 PMIC SET，并以 CHGR 与实际寄存器读回核验。已验证冷启动、拔插恢复、500 mA ICL、600 mA 硬件 FCC 和 IOPS `Charging`。对应样本的 FV 请求为每电芯 4510 mV。[硬件限值与输出位](battery-51.md)
+
+ADC5 双路温感保留原厂 mailbox、中断、等待窗口和状态清除语义。后台限流 callout 会导致有效读数被时限拒收或在下一次执行前过期，现已改用普通内核执行组。修复后约 231 s 持续插线的保留快照未再观察到此前误停，重插后等待新代次双路样本再恢复输出。USB 双向各 65,536 字节、Wi-Fi 和 Android 电量计重新绑定通过。本轮末尾的手势、刷盘日志和最终采样计数未保留。[根因](../analysis/battery-52.md) · [真机验收](battery-53.md)
+
+稳定源码通过 Clang/GCC ASan／UBSan 宿主回归和 104／104 单元完整内核构建。完整 CC 关断／放电保护执行链、物理过热恢复、充满和用户暂停界面、其他充电协议、历史用量曲线及 PowerLog Extended 交接仍待验证。电池健康详情恢复保持待办。[后续事项](../backlog/README.md)
+
 ## System03 显示刷新时序验收
 
 在 PLQ110（iOS 26.6.2，23G90）上用稳定分支候选完成一次 120 秒 RAM 启动，复用 System03、Boot、Stage1 和原有 Wi-Fi 固件。内核与用户态候选的源码树哈希和实际发布提交一致。`fb_scan` 在受支持的 120 Hz INTF1 模式默认启用，本次验收未开启长帧、GPU 提交和队列追踪。
@@ -93,3 +103,7 @@ PLQ110 在 iOS 26.6.2（23G90）上复用 UFS System03，从 RAM 加载 Iris v3.
 上滑退出 Safari 时曾卡死并断开 USB，未取回原始异常栈。XNU arm64 的 memcpy 会在拷贝首尾写入 64 位数据，裁剪行的奇数像素边界会使面板设备内存访问失去自然对齐。修正后由 32 位写入处理边缘，按 8 字节对齐批量复制中间部分。真机切换动画记录到左右各 68 字节及右侧起点偏移 5052 字节的行，四次从双层切回单层，五个 Iris 会话正常关闭，用户确认上滑成功。桌面和其他手势的长帧仍需排查。
 
 完整内核构建 80/80。Clang 和 GCC 的 ASan/UBSan 宿主回归覆盖 21 组逐像素对照、132 组行边界以及图层引用生命周期。
+
+## System03 运动传感器
+
+PLQ110（23G90）已验证加速度、陀螺仪和原始磁场的 CoreMotion 采样、六轴设备姿态，以及 Safari 双向自动横屏和回正。SSC 动态磁场校准和九轴四元数已验证到驱动快照接口。方向锁与冷启动首样本仍需扩大覆盖。系统指南针和定位授权入口的状态见[运动驱动记录](motion-14.md#发布范围与待解决问题)。

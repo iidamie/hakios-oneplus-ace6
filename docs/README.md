@@ -59,6 +59,7 @@
 - [SDP 限值独立更新与 FCC 验收](progress/battery-51.md) · [输出位与保护停机分析](analysis/battery-51.md)
 - [连接器温感失效复现](progress/battery-52.md) · [原厂采样与调度分析](analysis/battery-52.md)
 - [连接器温感采样调度修复](progress/battery-53.md)
+- [脱离电脑 USB 的 Wi-Fi 日志遥测](progress/battery-54.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
@@ -107,6 +108,7 @@
 
 - [体验说明](user-guide.md)
 - [开发指南](development.md)
+- [Wi-Fi 遥测配置和日志导出](plan/wifi-telemetry.md)
 - [构建环境](../docker/README.md)
 
 ## 3. 存储、引导与图形
