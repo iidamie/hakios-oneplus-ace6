@@ -57,6 +57,7 @@
 - [ADC5 mailbox 握手与槽位状态](progress/battery-49.md)
 - [冷启动 Type-C 判定与原厂湿度查询](progress/battery-50.md) · [原始状态与固件判定](analysis/battery-50.md)
 - [SDP 限值独立更新与 FCC 验收](progress/battery-51.md) · [输出位与保护停机分析](analysis/battery-51.md)
+- [连接器温感失效复现](progress/battery-52.md) · [原厂采样与调度分析](analysis/battery-52.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
