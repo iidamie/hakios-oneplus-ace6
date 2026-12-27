@@ -52,6 +52,7 @@
 - [PLQ110 连接器温感引脚与 ADC5 事务](progress/battery-44.md)
 - [ADC5 完成通知与 SDP 恢复投票](progress/battery-45.md)
 - [ADC5 槽位恢复与 SDP 输入解除挂起](progress/battery-46.md)
+- [PLQ110 SDP 请求与硬件读回](progress/battery-47.md) · [原厂 FCC 调用链](analysis/battery-47.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
