@@ -8,4 +8,12 @@
 ## 验证与剩余证据
 
 - 宿主分别复现了线程以 150 µs 间距唤醒、旧截止点漏读清除应答，以及清除超时后错误发送禁用命令。Clang 和 GCC ASan／UBSan 全部通过，覆盖 150 次上限、迟到清除、迟到转换、相邻槽位隔离、温控和 SDP 保护。23G90 内核编译并链接 104／104 个单元。
-- 对照 `battery-44`、`battery-45` 和 `battery-47` 的原始日志，三次都在超时返回后读到 `HS=1, REQUEST=0, STATUS1=0, EOC=0, ERRORS=0`。`battery-44` 当时未启用 ADC IRQ。`battery-45` 和 `battery-47` 的累计 IRQ 数分别为 17 和 966，无法还原失败请求的 IRQ 增量。宿主可由 EOC 未出现或清除应答迟到两条路径得到这组状态。现场首次超时的阶段仍待确认。后续验收以失败时的 `stage`、`slot_state` 和本次 IRQ 增量确认故障位置，并同时验证两路温感、拔插和 SDP 恒流。本轮未上机。[battery-48 的阶段区分](battery-48.md) · [battery-47 真机记录](battery-47.md)
+- 对照 `battery-44`、`battery-45` 和 `battery-47` 的原始日志，三次都在超时返回后读到 `HS=1, REQUEST=0, STATUS1=0, EOC=0, ERRORS=0`。`battery-44` 当时未启用 ADC IRQ。`battery-45` 和 `battery-47` 的累计 IRQ 数分别为 17 和 966，无法还原失败请求的 IRQ 增量。宿主可由 EOC 未出现或清除应答迟到两条路径得到这组状态。历史首次超时的阶段仍待确认。[battery-48 的阶段区分](battery-48.md) · [battery-47 真机记录](battery-47.md)
+
+## PLQ110 / 23G90 真机结果
+
+- RAM 载荷复用 battery-47 的 System03、Boot、Stage1、辅助 APFS、Wi-Fi 和完整 cmdline。唯一变化是内核，展开参数为 1021／1023 字节，定时返回关闭。USB 双向各 65,536 字节通过摘要校验，Wi-Fi 正常关联。
+- 冷启动首组有效温感为左 666,825 µV／38 °C、右 668,187 µV／38 °C。重插后重新读到左 669,290 µV／37 °C、右 670,847 µV／37 °C。114 份 CRC 校验的控制台快照中未见 ADC5 超时或槽位清理失败，退出时累计记录 4886 次 SDAM0 中断，父 IRQ 未被屏蔽。日志没有首笔转换的独立 IRQ/EOC 时间戳，首组有效出样和中断链整体运行已验证，首笔完成的具体唤醒路径及历史超时原因仍待确认。
+- 冷启动通过 ADC 出样，但 Type-C 判定为 `FAULT`（状态 4），CHGR 未使能，系统报告 `Not charging`。该状态由 PMIC 的 WATER 或 VBUS_ERROR 位触发，本轮日志只保存了解码结果，未区分原始位。约 57.512 s 拔线后 IOPS 切到电池，66.880 s 重连后切回外部供电，Type-C 确认 sink（状态 3）。约 70.442 s 发布 `Charging`，CHGR `0x2606=0x83` 确认恒流。
+- 重插后的 SDP 请求为 ICL 500 mA、FCC 600 mA、每电芯 FV 4490 mV。读回 ICL 500 mA、输出使能 1、FV 原始值 4490，输入实测约 487–500 mA。FCC 属性仍返回 6500 mA，无法用该属性验证 600 mA 的有效值。SN28Z729 样本 24 为 −410 mA，样本 36 为 −52 mA，本次未观察到电池净充入。
+- 控制台确认五指按住 1500 ms 触发返回，量计安全停机，Data 刷盘返回 0。原厂 Android 完成启动并重新绑定 SN28Z729，同一 USB 口报告 `Charging` 和 500 mA ICL。
