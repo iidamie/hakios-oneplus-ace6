@@ -64,4 +64,4 @@ cc -std=c11 -fsanitize=address,undefined hackios-xnu-kernel/devices/ace6/test-lo
 /tmp/test-ace6-log
 ```
 
-手机真机验收包含首次连接、换接充电器、网络断开恢复、采集进程重启、缓存导出、充电保护线程时限和手动五指返回。当前结果见[battery-54](../progress/battery-54.md)。
+PLQ110、23G90 已验证首次连接、换接充电器和电脑接收进程重启续传。手机断网恢复、采集进程重启、离线缓存导入、休眠连续性及最终退出日志仍待补验。启动高输出阶段的源日志覆盖与缓存序号连续性分别记录，分析时应核对 JSONL 中的 `loader_gap` 和 `journal_gap`。当前结果见[battery-54](../progress/battery-54.md)。
