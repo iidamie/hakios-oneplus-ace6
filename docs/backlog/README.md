@@ -7,7 +7,8 @@
 - 补验 AA605 自动亮度在小幅照度变化、独立触控遮挡及手动亮度切换时的行为。原厂强光高亮的进入、退出和限幅仍待接入。[环境传感器验证范围](../progress/environment-14.md) · [亮度标定与强光高亮证据](../progress/environment-11.md)
 - ADSP PAS 关停超时保持未解决，专项真机试验暂停。恢复时从 READY 至接管阶段的原厂状态对照切入。[ADSP 调查](../progress/adsp-pas-shutdown.md)
 - PLQ110 已验证 GENI 采样、Darwin 容量字段、USB 拔插时 IOPS 的供电切换和返回 Android。模式 5 在 HakiOS 中观察到的充电状态与原厂 CDP 对照不一致，实际充电、暂停和充满仍待验收。电池首页已结束加载并显示原厂用量提示，历史用量曲线和 PowerLog Extended 交接待验。[充电真机验收](../progress/battery-16.md) · [用量页真机验收](../progress/battery-22.md)
-- PLQ110 普通 SDP 冷启动和拔插后已观察到 CHGR 恒流和 IOPS 充电。`battery-50` 修正原始 WATER 候选位的无条件故障映射，并读取原厂固件湿度判定。真机取得 `0x63/0x29` 与干燥应答；修改涉及的 `0xa3/0xab` 状态有原厂历史记录及宿主回归，HakiOS 中尚未复现。`battery-49` 冷启动 `FAULT` 的历史原始字节缺失，有效 FCC 和输出状态短暂变化仍待核对。用户确认原厂 Android 的 SDP 使用中也会净放电，该条件按原厂一致行为记录。ADC5 在冷启动和重插后均取得两路有效温感，历史首次超时阶段仍待确认。[Type-C 分析](../analysis/battery-50.md) · [最新 SDP 真机结果](../progress/battery-50.md) · [ADC5 完成等待](../progress/battery-48.md)
+- PLQ110 普通 SDP 冷启动和拔插后已观察到 CHGR 恒流、IOPS 充电及 `0x2656` 的 600 mA FCC 配置。`battery-51` 确认一次输出归零来自温感快照无效后触发的 AP 保护停机。温感失效入口仍需核对，历史 `battery-50` 瞬态归因仍待确认。用户确认原厂 Android 的 SDP 使用中也会净放电，该条件按原厂一致行为记录。[最新 SDP 真机结果](../progress/battery-51.md) · [保护停机分析](../analysis/battery-51.md)
+- `battery-50` 修正原始 WATER 候选位的无条件故障映射，并读取原厂固件湿度判定。真机取得 `0x63/0x29` 与干燥应答。修改涉及的 `0xa3/0xab` 状态有原厂历史记录及宿主回归，HakiOS 中尚未复现。`battery-49` 冷启动 `FAULT` 的历史原始字节缺失。ADC5 在冷启动和重插后均取得两路有效温感，历史首次超时阶段仍待确认。[Type-C 分析](../analysis/battery-50.md) · [ADC5 完成等待](../progress/battery-48.md)
 - 电池健康详情持续加载，恢复专项暂缓。恢复时先补齐真实的性能管理状态来源，再对照原厂设置进程验证 `powerd` 的健康记录、首次解锁迁移和 IOPS 字段。[23G90 加载条件](../analysis/battery-21.md#电池健康) · [生产链与恢复条件](../progress/battery-26.md)
 
 当前可用范围以[真机验证记录](../progress/ace6-status.md)为准。
