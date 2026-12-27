@@ -55,6 +55,7 @@
 - [PLQ110 SDP 请求与硬件读回](progress/battery-47.md) · [原厂 FCC 调用链](analysis/battery-47.md)
 - [ADC5 完成等待与应答超时](progress/battery-48.md)
 - [ADC5 mailbox 握手与槽位状态](progress/battery-49.md)
+- [冷启动 Type-C 判定与原厂湿度查询](progress/battery-50.md) · [原始状态与固件判定](analysis/battery-50.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)

@@ -4,7 +4,7 @@
 
 ## 实现
 
-- 从已有 OEM 寄存器应答同时解析 CHGR 和 Type-C 状态机。确认 CC 已挂载并完成去抖、当前电气角色为 sink，且没有进水或 VBUS 错误。再用同轮 CID 和 reverse-charge 状态交叉核对。Type-C 字段缺失或损坏时保留独立的 CHGR 结果，受电资格保持未知。
+- 从已有 OEM 寄存器应答同时解析 CHGR 和 Type-C 状态机。确认 CC 已挂载并完成去抖、当前电气角色为 sink，再用同轮 CID 和 reverse-charge 状态交叉核对。Type-C 字段缺失或损坏时保留独立的 CHGR 结果，受电资格保持未知。本轮对 WATER 候选位的无条件故障映射在 `battery-50` 修正，湿度改由原厂独立 GET 判定，VBUS_ERROR 继续阻断。[状态映射修正](../analysis/battery-50.md)
 - 使用 PM8550VS GPIO6 的实时读回确认放电路径的 AP 写权限、引脚配置和实际低电平。缺失、配置不符或正在放电时拒绝生成充电启动计划。
 - 单独读取固件的 AUTH／HMAC、ICL、充电器输出使能、FCC 和原始 FV。每轮清空可选读值，USB 通知后丢弃被打断的采样。PLQ110 原厂使用 SN28 的 AP 认证，ADSP 读值用于对照。iOS 仍由独立 CHGR 阶段发布实际充电状态。
 
