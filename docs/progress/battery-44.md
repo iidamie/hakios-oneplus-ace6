@@ -13,3 +13,7 @@ Clang 和 GCC ASan／UBSan 回归通过，23G90 内核链接 104／104 个单元
 - 在温感资格有效期间，PMIC 读到输出使能、ICL 500 mA 和 FV 原始值 4510。FCC 属性仍返回 6.5 A，与 600 mA 策略值不符，不能据此确认硬件有效 FCC。温感失效后输出关闭，量计样本 24 为 −884 mA，iOS 维持未充电。普通 SDP 充电未通过。
 - USB 双向各 65,536 字节通过校验。iOS 在约 54.5 s 切换到电池供电，约 58.3 s 恢复外部电源，重连后状态仍为未充电。
 - 归档 67 份 CRC 校验的控制台快照。设备已返回 Android，原厂量计重新绑定，同一 USB 口报告 `Charging`。控制台未保留本次手势和 Data 退出的末尾日志。
+
+## 返回 Android 后的策略对照
+
+同一 SDP 口的 Android 有效投票为 500 mA ICL、600 mA FCC 和 4490 mV 每电芯 FV。ADSP 寄存器快照的 `0x2606=0x83` 显示恒流阶段。Android 充电日志记录电池 26.9 °C、策略壳温 36.9 °C，同次采样的物理 `shell_back` 为 29.316 °C，CV 降额为 20 mV，`dec_delta=0`。实机模块的 `opbatt_shell_temp_apply` 在其覆盖分支返回 36.9 °C。这与 4510 − 20 = 4490 mV 的原厂温区投票一致。HakiOS 这次按量计温区使用 4530 − 20 = 4510 mV。该差异应按真实温度输入核对，不将 36.9 °C 或 4490 mV 固定到驱动里。[OnePlus 充电温区与 FV 投票](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_comm.c#L1094-L1160)
