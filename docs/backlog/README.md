@@ -11,5 +11,6 @@
 - `battery-50` 修正原始 WATER 候选位的无条件故障映射，并读取原厂固件湿度判定。真机取得 `0x63/0x29` 与干燥应答。修改涉及的 `0xa3/0xab` 状态有原厂历史记录及宿主回归，HakiOS 中尚未复现。`battery-49` 冷启动 `FAULT` 的历史原始字节缺失。ADC5 在冷启动和重插后均取得两路有效温感，历史首次超时阶段仍待确认。[Type-C 分析](../analysis/battery-50.md) · [ADC5 完成等待](../progress/battery-48.md)
 - 电池健康详情持续加载，恢复专项暂缓。恢复时先补齐真实的性能管理状态来源，再对照原厂设置进程验证 `powerd` 的健康记录、首次解锁迁移和 IOPS 字段。[23G90 加载条件](../analysis/battery-21.md#电池健康) · [生产链与恢复条件](../progress/battery-26.md)
 - USB DCP 已接入原厂 5 V／10 W 预算、AICL 阶梯、温度与电压档位，真机确认 2000 mA ICL 读回与净充电。换回电脑后 Windows 设备描述符请求失败且部分接线仍报告 DCP，Android 返回后 USB 恢复。需结合 DWC3 事件、EP0 状态和 PMIC 类型检测查明根因，并补验独立硬件 FCC、物理过热关断与恢复及原厂 cooldown 等级映射。[DCP 开发记录](../progress/battery-55.md) Wi-Fi 遥测已在 PLQ110、23G90 验证手机采集、充电器换线和电脑接收进程重启续传。启动高输出阶段源日志覆盖 18,162 字节，需改善采集吞吐。手机断网、采集进程重启、离线缓存导入及休眠连续性仍待真机验证。[遥测结果](../progress/battery-54.md)
+- PLQ110 USB 换线在 r2 仍未恢复枚举。r3 已补上 DWC3 活动传输结束和停机事件确认，待真机复测重新配置、双向 USB 传输及手动返回。[重枚举开发记录](../progress/usb-reenum-01.md)
 
 当前可用范围以[真机验证记录](../progress/ace6-status.md)为准。

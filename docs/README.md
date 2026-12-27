@@ -61,6 +61,7 @@
 - [连接器温感采样调度修复](progress/battery-53.md)
 - [脱离电脑 USB 的 Wi-Fi 日志遥测](progress/battery-54.md)
 - [PLQ110 5 V DCP 充电](progress/battery-55.md) · [原厂 AICL 与保护契约](analysis/battery-55.md)
+- [PLQ110 USB 换线重枚举](progress/usb-reenum-01.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
