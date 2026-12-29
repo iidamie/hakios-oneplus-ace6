@@ -49,6 +49,7 @@
 - [SDP 限值独立更新与 FCC 验收](progress/battery-51.md) · [输出位与保护停机分析](analysis/battery-51.md)
 - [连接器温感失效复现](progress/battery-52.md) · [原厂采样与调度分析](analysis/battery-52.md)
 - [连接器温感采样调度修复](progress/battery-53.md)
+- [脱离电脑 USB 的 Wi-Fi 日志遥测](progress/battery-54.md) · [配置与验收](plan/wifi-telemetry.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作

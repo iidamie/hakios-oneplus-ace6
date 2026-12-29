@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## Wi-Fi 日志遥测
+
+- 增加只读日志游标、设备端环形缓存和局域网续传。PLQ110 System03 已验证脱离电脑 USB 后持续采集，以及接收端重启后的续传。通过本地辅助卷显式启用。[真机验收](docs/progress/battery-54.md)
+
 ## System03 SDP 充电
 
 - 接入 PLQ110 原厂 PMIC SET 通信、SN28 电池认证、CV 降额记录与 ICL/FCC/FV 投票，支持 SDP 冷启动和拔插恢复充电。
