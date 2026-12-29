@@ -3,7 +3,8 @@
 ## 开发中 5 V DCP 充电
 
 - 依据同机模块反编译与设备树接入 DCP 类型／subtype、10 W 预算、温区 FCC 和异步 AICL，保留既有 SDP 链路。
-- 接入正常协议的过热关断与冷却恢复执行器，修正 Type-C GET／SET 语义和原厂恢复值。双编译器宿主回归与 104 单元内核构建通过。PLQ110 真机确认 2000 mA AICL 限流、CHGR 恒流和正向电池电流；换回电脑的 USB 枚举恢复及独立硬件 FCC 读回待验。[验证范围](docs/progress/battery-55.md)
+- 接入正常协议的过热关断与冷却恢复执行器，修正 Type-C GET／SET 语义和原厂恢复值。双编译器宿主回归与 104 单元内核构建通过。PLQ110 真机确认 2000 mA AICL 限流、CHGR 恒流和正向电池电流。独立硬件 FCC 读回待验。[验证范围](docs/progress/battery-55.md)
+- 修复 DWC3 换线时的会话停机顺序。PLQ110 从 Windows 换接原厂充电器再接回时，重新枚举成功，双向各 65,536 字节校验通过。[USB 真机验收](docs/progress/usb-reenum-01.md#r3-真机验收)
 
 ## 开发中 Wi-Fi 日志遥测
 

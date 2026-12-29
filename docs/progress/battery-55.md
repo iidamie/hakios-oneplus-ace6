@@ -46,3 +46,5 @@ PLQ110、23G90 冷启动确认 `charge CV record present=1`，充电策略读取
 换回电脑后 Windows 报告设备描述符请求失败，错误代码 43，运行态 fastboot 无法枚举。Wi-Fi 和电池遥测仍运行，PMIC 在部分电脑接线期间报告原始类型 9。更换 USB 接口后仍异常，用户手动返回 Android 后恢复正常，ADB 确认启动完成，SN28Z729 重新绑定且 Android 报告 Charging。当前证据尚不能确定 USB 控制器、PHY 或充电类型检测之间的具体故障链路。下一步需要通过 Wi-Fi 记录 DWC3 detach/reset/connect-done、EP0 状态及端点命令结果，关联 PMIC 输入和类型变化。
 
 本轮确认原厂充电器的 DCP 实际充电及 AICL 有效限流。换回电脑的 USB 枚举恢复、独立硬件 FCC 读回、物理过热保护和原厂 cooldown 等级映射仍待验收。保留显式开发模式 8。
+
+后续 `usb-reenum-01` 的 r3 载荷验证了原厂充电器换回 Windows 主机后的重新枚举及双向传输。[USB 真机验收](usb-reenum-01.md#r3-真机验收)
