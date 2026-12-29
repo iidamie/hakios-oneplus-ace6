@@ -52,6 +52,7 @@
 - [Apple 服务启动配置适配](progress/apple-services-01.md)
 - [APFS File Provider 同步根](progress/apple-services-02.md) · [接口分析](analysis/apfs-fpfs.md)
 - [APFS File Provider 目录统计](progress/apple-services-03.md)
+- [APFS File Provider 普通文件占位与回填](progress/apple-services-04.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作

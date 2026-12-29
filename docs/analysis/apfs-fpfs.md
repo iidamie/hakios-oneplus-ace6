@@ -27,11 +27,27 @@ PLQ110 的 System03 将 `/private/var` 挂载到可写 APFS Data 卷，写入走
 
 启用后的统计值保存在 Ace 6 自用的 APFS 文件系统扩展属性中，与文件树的修改一起提交。该布局支持嵌套启用、提交后重开和单记录查询，避免依赖原厂 APFS 跨目录统计记录链。首次启用已有内容的目录，或允许枚举的未启用查询，需遍历相应子树。这个记录布局由当前 Ace 6 写入器维护，使用较早版本或其他 APFS 写入器修改同一卷后，已有记录可能过期。 [Apple File System Reference](https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf)
 
+## 无本地数据的普通文件与回填
+
+对照 iOS 26.6.2（23G90）的 APFS 内核模块和 `FileProvider`，确认 `_fset_dataless_cmpfs_xattr` 传入用户地址和长度，`fpfs_unset_dataless_cmpfs_attrs` 传入 4 字节零值。原厂 UNSET 处理函数不读取该值。`fpfs_materialize` 有原 inode 写入和通过 `F_MOVEDATAEXTENTS` 搬入临时文件数据两条路径，也会以 `XATTR_SHOWCOMPRESSION` 移除压缩扩展属性。[XNU 12377.121.6 的 fcntl 实现](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/kern/kern_descrip.c)
+
+| 接口 | Ace 6 可写 APFS 行为 |
+| --- | --- |
+| SET（`0x80104a39`） | 接受 16 至 3802 字节的载荷。普通文件头的 magic 为 `0x636d7066`，type 为 `0x80000001`，后接 64 位逻辑大小和可选元数据。本轮只允许在单链接、空数据流的普通文件上新建占位。重复提交相同载荷保留当前状态。 |
+| UNSET（`0x80044a7a`） | 清除占位状态并以本地数据流为准。持有 `com.apple.private.vfs.dataless-manipulation` 的调用方也可以用带 `XATTR_SHOWCOMPRESSION` 的属性移除完成同一转换。 |
+| `F_MOVEDATAEXTENTS`（`69`） | 沿用 XNU 对私有权限、两个文件描述符和写权限的检查。可将临时文件的独占 extent 移入同卷空占位文件。移动保留数据块和空洞，更新 extent 所属流、两个 inode 和目录统计。目标保持占位，直到清除状态。 |
+
+占位的 `SF_DATALESS`、`UF_COMPRESSED`、逻辑大小与 `com.apple.decmpfs` 随事务持久化。新占位的本地分配为零，回填中的目录统计反映实际分配的块。普通 flags 与 xattr 操作受限，避免占位状态被拆开修改。SET 和 UNSET 都保留原厂的 dataless-manipulation entitlement 检查，并检查目标的写权限及不可变、仅追加状态。
+
+普通的读、写、截断和 mmap 检查走 XNU 的 namespace resolver。同一个 vnode 上的并发请求可共享一次回填。调用发生在文件系统锁外，返回后重新检查 inode 和占位状态。具有 XNU 授权的回填进程可以原地写入或截断，UNSET 先同步已写入的页面。页入路径不会在 VM 回调中等待用户态。请求按全量回填处理。仍带占位标志时读取返回错误，原 vnode 若在回填期间被替换则返回 `ESTALE`。[XNU 12377.121.6 的 namespace resolver](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/vfs/vfs_syscalls.c)
+
+包目录、分段回填接口和从已有本地数据生成占位仍待适配。为避免 mmap 检查与映射建立之间的竞态，经过 mmap 检查的 vnode 在回收前拒绝新建占位和数据流迁移。调用方的真实请求顺序、并发等待、UBC 页面和 iCloud Drive 端到端结果待真机验证。[占位与回填宿主结果](../progress/apple-services-04.md)
+
 ## 完整云盘还需要的能力
 
 | 能力 | 后续需要确认 |
 | --- | --- |
-| 无本地数据的占位文件 | 现有可写 APFS 不保留 `UF_COMPRESSED`。需要设计占位元数据与 vnode 状态的原子切换，接入 XNU 的 materialization 请求，并验证并发读取、缓存失效和回填失败的行为。 |
+| 包目录与分段回填 | 23G90 区分普通文件与包目录载荷，分段物化使用独立的 APFS 命令。需要验证包目录的子项计数、查找、枚举与分段状态转换。 |
 | 可清理状态与本地空间回收 | 现有 `MARK_PURGEABLE` 兼容分支没有回收行为。需要核对 FPFS 的标志、统计与清理调用，并验证回收后仍能重新下载。 |
 
 File Provider 注册域、占位文件回填和 iCloud Drive 端到端同步需另行验证。 [同步根宿主结果](../progress/apple-services-02.md) · [目录统计宿主结果](../progress/apple-services-03.md)
