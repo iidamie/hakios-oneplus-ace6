@@ -1,0 +1,36 @@
+# PLQ110 原厂 UFCS 协商链路
+
+## 同机证据
+
+从原厂 Android 提取 `ufcs_class.ko`，核对设备与宿主 SHA-256 一致。复用已核对摘要的 `oplus_chg_v2.ko` 和同机设备树。使用 RzGhidra 反编译及 AArch64 指令和重定位记录交叉核对。本地材料保存在 `device-info/battery-59-stock/`。
+
+设备树为 PLQ110 指定 ADSP UFCS、ADSP DP/DM 和虚拟充电泵。虚拟充电泵的主设备是 SC8517，挂在 QUP GENI `0x9a0000` 上，I²C 地址 `0x69`，控制中断使用 GPIO163。另一子设备为 ADSP MOS。实际安装的 `sc8517_cp_set_work_mode()` 进入 SC8517 硬件配置，`sc8517_cp_set_work_start()` 读写芯片并设置充电使能。ADSP 的 UFCS 协议 watchdog 入口在该版本仅返回，原厂充电策略另有充电泵 watchdog 调用与过程监控。[OnePlus 原厂 UFCS 策略](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_ufcs.c) · [SC8517 驱动](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/voocphy/phy/oplus_sc8517.c)
+
+## AP 与 ADSP 接口
+
+原厂 Android 的 `6-0069` 绑定 `sc8517-master`，父总线为 `9a0000.i2c`。同地址的 `11-0069` 属于 PMIC GLINK debug 虚拟总线。主泵使用 I²C Hub 0 SE8，GPIO206 为 SDA，GPIO207 为 SCL，原厂总线配置为 400 kHz。23G90 现有 SN28Z729 GENI 路径使用另一个 SE。
+
+| 原厂入口 | PLQ110 非 SOCCP 接口 | 用途 |
+| --- | --- | --- |
+| `oplus_chg_adsp_dpdm_switch_set_switch_mode()` | USB SET `0x33`，属性 `0x10`，值 0 | UFCS 入场和回到 AP 均关闭 VOOC PHY |
+| `oplus_chg_adsp_ufcs_handshake()` | USB SET `0x33`，属性 `0x36`，值 1 | SET ACK 后等待独立通知 `0x71`，原厂检查 12 次，每次 10 ms |
+| `oplus_chg_adsp_ufcs_get_dev_info()` | USB GET `0x32`，属性 `0x3a/0x3b` | 读取设备信息低、高 32 位 |
+| `oplus_chg_adsp_ufcs_get_pdo_info_buffer()` | 通知 `0x74`，随后 GLINK `0x10005`，消息 ID 0 | 请求 20 字节，回复布局 152 字节，有效数据最多 128 字节 |
+| `oplus_chg_adsp_ufcs_exit_ufcs_mode()` | USB SET `0x33`，属性 `0x3d`，值 1。电池 GET `0x30`，属性 `0x38` | 安装版本按设备树启用运行状态确认，最多 30 次，每次间隔 20 ms |
+
+回复的 64 位数据区从偏移 16 开始，长度与 ID 分别在偏移 144、148。最多七个有效 PDO。用同机 `ufcs_pdo_select()` 交叉核对电压和电流字段的位置及 10 mV／10 mA 单位，步长定义来自原厂头文件。HakiOS 使用现有 PMIC GLINK 回复槽和分片校验。
+[原厂 UFCS 数据格式](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/ufcs/include/internal/ufcs_msg.h)
+
+适配器实时信息使用 USB GET 0x32 的属性 0x3e／0x3f。两次读取按原厂 HAL 顺序执行。低字包含 VBUS 和 IBUS，各以 10 mV 和 10 mA 为单位。高字包含适配器 USB 口温度和内部温度，零字段表示缺测。能力探测在读取 PDO 后记录这组值，再退出 UFCS。记录的电压、电流来自适配器，与 PMIC 本地读数分别保留。[OnePlus ADSP HAL](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/charger_ic/oplus_hal_adsp.c#L14182-L14221)
+
+## PLQ110 高功率路径
+
+同机模块的 SC8517 模式查询和支持检查均指向 BYPASS。原厂按双电芯及 11 V 目标电压选出 1:1 路径，启动阶段先根据最高电芯电压计算 VBUS 窗口，再启动 SC8517，并独立读取工作状态。SC8517 的 set_iin 直接返回，get_vin 从有线电源主题取得电压。输入阻抗策略在已进入 UFCS 充电后使用适配器实测电压、电流及电芯电压，动态限制源端电流。板级配置还包含 ADSP MOS 子设备及保护投票，需保持两个器件的所有权和退出顺序。[OnePlus 原厂 UFCS 策略](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_ufcs.c)
+
+## 功率与验收边界
+
+原厂设备树给出目标 11,000 mV 和 10,950 mA。上轮原厂运行记录宣告 120 W，实测最高 VBUS 5246 mV，随后受 96% SOC 投票限制退出。原厂门限为一加适配器最高 90%，第三方适配器最高 85%，温区及暖区门限另行评估。[上轮原厂对照](battery-58.md#原厂运行时对照)
+
+模式 11 验证原厂 ADSP 识别和退出。它在确认的普通 DCP 附件上，以现有保护和初始 500 mA buck 限值开始。探测期间独占 PMIC 请求槽，拔插或保护变更后排空已发请求。只有固件运行状态退回 0 后才结束已建立的会话。现有 SDP/DCP 充电策略负责其余状态。
+
+高功率验收还依赖可用的原厂认证服务和真实认证结果、线材能力、SC8517 硬件资源与读回、温度和阻抗保护、原厂功率曲线以及有线协议仲裁。应在这些路径完整后，用 Wi-Fi 遥测分别记录适配器能力、VBUS、IBUS、电池电流及保护退出。
