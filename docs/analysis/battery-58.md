@@ -27,3 +27,13 @@
 原装多协议适配器此前在 23G90 的实际报告是类型 9、子类型 0。真机需记录识别请求
 是否得到 ACK、之后的类型和子类型，以及实际 VBUS。若本轮仍识别为 DCP，验收范围
 为 DCP 充电及换线回归，QC 3.0 适配器的固定电压协商仍待验证。
+
+## 原厂运行时对照
+
+在同一台 PLQ110 的 Android 上以同一适配器与线材采样。CPA 日志记录
+`UFCS protocol identify start`，随后认证通过并取得两组 PDO。原厂
+`BATT_SOC_VOTER` 在 96% SOC 投票禁止充电，`oplus_ufcs_switch_check_work()`
+退出 UFCS 模式。`protocol_type=6` 与内核 UFCS 日志对应，属于 configfs 对外的
+快充子类型。`adapter_power=120000` 是协商能力，采样的最高 VBUS 为 5246 mV。
+受同一电量策略限制，本次 Android 对照覆盖 UFCS 识别和保护退出。
+[原厂 UFCS 状态机](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_ufcs.c)
