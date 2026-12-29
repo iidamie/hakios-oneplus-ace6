@@ -51,6 +51,7 @@
 - [连接器温感采样调度修复](progress/battery-53.md)
 - [脱离电脑 USB 的 Wi-Fi 日志遥测](progress/battery-54.md) · [配置与验收](plan/wifi-telemetry.md)
 - [PLQ110 5 V DCP 充电](progress/battery-55.md) · [原厂 AICL](analysis/battery-55.md) · [硬件 FCC 读回](progress/battery-56.md)
+- [PLQ110 USB 换线重枚举](progress/usb-reenum-01.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作

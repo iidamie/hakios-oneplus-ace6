@@ -7,6 +7,7 @@
 - 补验 AA605 自动亮度在小幅照度变化、独立触控遮挡及手动亮度切换时的行为。原厂强光高亮的进入、退出和限幅仍待接入。[环境传感器验证范围](../progress/environment-14.md)
 - ADSP PAS 关停超时保持未解决，专项真机试验暂停。恢复时从 READY 至接管阶段的原厂状态对照切入。[ADSP 调查](../progress/adsp-pas-shutdown.md)
 - SDP 已验证冷启动、拔插恢复与恒流状态，5 V DCP 已验证硬件 ICL、FCC 和净充电。继续接入本地可以实测的其他协议，补验充满、用户暂停、高低温及物理过热关断与恢复。[SDP 验收](../progress/battery-53.md) · [DCP 验收](../progress/battery-56.md#plq110-真机结果)
+- PLQ110 已通过 Windows 与原厂充电器之间的空闲链路换线验收。传输中的拔线及其他主机、线缆组合待验。[USB 验收](../progress/usb-reenum-01.md#r3-真机验收)
 - 电池首页已完成初始加载。历史用量曲线和 PowerLog Extended 的原厂交接待验证。[用量页真机记录](../progress/battery-22.md)
 - 电池健康详情持续加载，恢复专项暂缓。恢复时补齐真实的性能管理状态来源，再核对原厂设置进程的健康记录、首次解锁迁移和 IOPS 字段。[生产链与恢复条件](../progress/battery-26.md)
 

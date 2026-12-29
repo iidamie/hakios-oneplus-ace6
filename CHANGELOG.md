@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 USB 换线重枚举
+
+- 修复 DWC3 会话停机顺序。PLQ110 从 Windows 换接原厂充电器再接回同一端口后，重新枚举成功，双向各 65,536 字节校验通过。五指返回后确认 Android 正常启动并重新绑定电量计。[真机验收](docs/progress/usb-reenum-01.md#r3-真机验收)
+
 ## System03 5 V DCP 充电
 
 - 接入同机原厂 DCP 类型识别、10 W 输入预算、温区 FCC、异步 AICL 和连接器保护执行链。PLQ110、23G90 已验证 2000 mA ICL、2200 mA 硬件 FCC、4510 mV 单芯 FV 和正向净充电。通过 `--battery-dcp-policy` 显式启用，物理过热关断与恢复待验。[真机验收](docs/progress/battery-56.md#plq110-真机结果)
