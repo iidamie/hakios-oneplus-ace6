@@ -10,9 +10,23 @@
 
 Clang 和 GCC ASan／UBSan 均通过 SDP 及 DCP 状态机、AICL、保护和 IOKit 发布回归。其余链接对象及顺序沿用 r3。Windows 与 WSL 的 XNUP 读回通过，只有内核条目变更。沿用 System03、Boot、Stage1、Wi-Fi 和遥测辅助卷。展开后启动参数为 1021／1023 字节，保留模式 8 和手动五指返回。
 
-## 真机待验
+## PLQ110 真机结果
 
-上次 USB 重枚举测试在 SOC 100% 时捕获到 DCP 类型，充满保护保持输出关闭。本轮准备载荷时，原厂 Android 报告 SOC 98%，设备留在 Android。待电池有充电余量后，从电脑 USB 启动，换接原厂充电器捕获恒流读数，再换回电脑复测双向 USB，最后五指返回。应按当时实际 FCC 请求比较硬件读数。若 ACK 为 2200 mA，`0x2c` 对应该档位。
+上次 USB 重枚举测试在 SOC 100% 时捕获到 DCP 类型，充满保护保持输出关闭。本轮在 Android 报告 SOC 97% 后启动 23G90 System03，换接充电器时 iOS 报告 SOC 96%。原厂充电器识别为 DCP（`type=9 / subtype=0`），充电资格 `blocked=0`。
+
+| 观测 | 电脑 SDP | 原厂充电器 DCP |
+| --- | --- | --- |
+| FCC SET 应答 | 600 mA | 2200 mA |
+| SID 7 `0x2656` | `0x0c` · 600 mA | `0x2c` · 2200 mA |
+| GLINK FCC GET | 6500 mA | 6500 mA |
+| ICL 读回 | 500 mA | 2000 mA，AICL 逐档探测完成 |
+| 单芯 FV 请求及读回 | 4510 mV | 4510 mV |
+
+DCP 阶段 CHGR `0x2606=0x83`、输出位 `0x2646=1`。Wi-Fi 遥测收到 21 份 DCP 充电快照，12 份电池净电流为正，最高 522 mA。FCC 寄存器验证的是配置值，电量计独立记录整包净电流。
+
+电脑 USB 初次枚举与接回同一 Windows 端口后，均完成双向各 65,536 字节的回读及校验。Wi-Fi 记录了两次 DWC3 会话拆除、重新配置及供电类型恢复为 SDP。
+
+运行态 USB 采集到通过 CRC 校验的退出日志，内含五指保持 1500 ms 的内核记录。随后 ADB 确认 Android 启动完成，SN28Z729 驱动重新绑定。PSCI 重启后未取得 ramoops 副本。
 
 ## 后续 QC 协议调查
 

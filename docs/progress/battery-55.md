@@ -48,3 +48,5 @@ PLQ110、23G90 冷启动确认 `charge CV record present=1`，充电策略读取
 本轮确认原厂充电器的 DCP 实际充电及 AICL 有效限流。换回电脑的 USB 枚举恢复、独立硬件 FCC 读回、物理过热保护和原厂 cooldown 等级映射仍待验收。保留显式开发模式 8。
 
 后续 `usb-reenum-01` 的 r3 载荷验证了原厂充电器换回 Windows 主机后的重新枚举及双向传输。[USB 真机验收](usb-reenum-01.md#r3-真机验收)
+
+`battery-56` 补验了独立硬件 FCC。原厂充电器进入 DCP 恒流后，2200 mA 请求收到应答，SID 7 `0x2656` 读回 `0x2c`（2200 mA）。同轮再次通过双向 USB 和五指返回。[硬件 FCC 真机结果](battery-56.md#plq110-真机结果)
