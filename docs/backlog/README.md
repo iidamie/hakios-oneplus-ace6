@@ -6,7 +6,7 @@
 - 按不同 PLQ110 硬件和存储配置补充 UFS、无线网络与返回 Android 的复测记录。
 - 补验 AA605 自动亮度在小幅照度变化、独立触控遮挡及手动亮度切换时的行为。原厂强光高亮的进入、退出和限幅仍待接入。[环境传感器验证范围](../progress/environment-14.md)
 - ADSP PAS 关停超时保持未解决，专项真机试验暂停。恢复时从 READY 至接管阶段的原厂状态对照切入。[ADSP 调查](../progress/adsp-pas-shutdown.md)
-- SDP 已验证冷启动、拔插恢复与恒流状态。继续接入本地具备实测条件的充电协议，补验充满、用户暂停及高低温边界，并完成 CC 关断和放电保护执行链。保留电池认证、双路温感时限及失败停机条件。[最新 SDP 验收](../progress/battery-53.md) · [温感根因分析](../analysis/battery-52.md)
+- SDP 已验证冷启动、拔插恢复与恒流状态，5 V DCP 已验证硬件 ICL、FCC 和净充电。继续接入本地可以实测的其他协议，补验充满、用户暂停、高低温及物理过热关断与恢复。[SDP 验收](../progress/battery-53.md) · [DCP 验收](../progress/battery-56.md#plq110-真机结果)
 - 电池首页已完成初始加载。历史用量曲线和 PowerLog Extended 的原厂交接待验证。[用量页真机记录](../progress/battery-22.md)
 - 电池健康详情持续加载，恢复专项暂缓。恢复时补齐真实的性能管理状态来源，再核对原厂设置进程的健康记录、首次解锁迁移和 IOPS 字段。[生产链与恢复条件](../progress/battery-26.md)
 

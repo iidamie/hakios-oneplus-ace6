@@ -22,7 +22,9 @@ SDP 充电使用 `ace6_battmgr=7`，由 `--battery-sdp-policy` 打包入口选�
 
 ADC5 双路温感保留原厂 mailbox、中断、等待窗口和状态清除语义。后台限流 callout 会导致有效读数被时限拒收或在下一次执行前过期，现已改用普通内核执行组。修复后约 231 s 持续插线的保留快照未再观察到此前误停，重插后等待新代次双路样本再恢复输出。USB 双向各 65,536 字节、Wi-Fi 和 Android 电量计重新绑定通过。本轮末尾的手势、刷盘日志和最终采样计数未保留。[根因](../analysis/battery-52.md) · [真机验收](battery-53.md)
 
-稳定源码通过 Clang/GCC ASan／UBSan 宿主回归和 104／104 单元完整内核构建。完整 CC 关断／放电保护执行链、物理过热恢复、充满和用户暂停界面、其他充电协议、历史用量曲线及 PowerLog Extended 交接仍待验证。电池健康详情恢复保持待办。[后续事项](../backlog/README.md)
+`--battery-dcp-policy` 启用 5 V DCP 及 SDP，保留原厂认证、CV 记录和温控资格。PLQ110、23G90 验证原厂充电器进入恒流、ICL 读回 2000 mA、硬件 FCC 读回 2200 mA、单芯 FV 回读 4510 mV 和正向净充电。[DCP 真机验收](battery-56.md#plq110-真机结果)
+
+稳定源码通过 Clang/GCC ASan／UBSan 宿主回归和 104／104 单元完整内核构建。物理过热关断与恢复、充满和用户暂停界面、其他充电协议、历史用量曲线及 PowerLog Extended 交接仍待验证。电池健康详情恢复保持待办。[后续事项](../backlog/README.md)
 
 ## System03 显示刷新时序验收
 

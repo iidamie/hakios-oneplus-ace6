@@ -1,5 +1,9 @@
 # 一加 Ace 6 更新日志
 
+## System03 5 V DCP 充电
+
+- 接入同机原厂 DCP 类型识别、10 W 输入预算、温区 FCC、异步 AICL 和连接器保护执行链。PLQ110、23G90 已验证 2000 mA ICL、2200 mA 硬件 FCC、4510 mV 单芯 FV 和正向净充电。通过 `--battery-dcp-policy` 显式启用，物理过热关断与恢复待验。[真机验收](docs/progress/battery-56.md#plq110-真机结果)
+
 ## Wi-Fi 日志遥测
 
 - 增加只读日志游标、设备端环形缓存和局域网续传。PLQ110 System03 已验证脱离电脑 USB 后持续采集，以及接收端重启后的续传。通过本地辅助卷显式启用。[真机验收](docs/progress/battery-54.md)
