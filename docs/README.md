@@ -50,6 +50,7 @@
 - [连接器温感失效复现](progress/battery-52.md) · [原厂采样与调度分析](analysis/battery-52.md)
 - [连接器温感采样调度修复](progress/battery-53.md)
 - [Apple 服务启动配置适配](progress/apple-services-01.md)
+- [APFS File Provider 同步根](progress/apple-services-02.md) · [接口分析](analysis/apfs-fpfs.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作
