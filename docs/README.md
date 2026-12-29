@@ -64,6 +64,7 @@
 - [PLQ110 USB 换线重枚举](progress/usb-reenum-01.md)
 - [DCP 硬件 FCC 读回与 QC 调查](progress/battery-56.md)
 - [PLQ110 QC 2.0](progress/battery-57.md) · [原厂协商与板级参数](analysis/battery-57.md)
+- [PLQ110 QC 3.0 适配器](progress/battery-58.md) · [原厂固定电压接口](analysis/battery-58.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
