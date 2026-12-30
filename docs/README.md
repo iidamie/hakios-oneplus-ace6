@@ -64,6 +64,7 @@
 - [构建当前 FairPlay 参考工具](progress/apple-services-13.md)
 - [启用 IDS validation 与 identityservicesd](progress/apple-services-14.md)
 - [App Store 下载与应用解密适配](progress/apple-services-15.md)
+- [账户、商店、iCloud 与 APNs 联合宿主回归](progress/apple-services-16.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作
