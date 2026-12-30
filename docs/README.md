@@ -57,6 +57,7 @@
 - [APFS File Provider 分段回填](progress/apple-services-06.md)
 - [APFS File Provider 可清理状态与本地空间回收](progress/apple-services-07.md)
 - [APFS File Provider 延迟标记、空间统计与包目录逐出](progress/apple-services-08.md)
+- [APFS File Provider 真机前收尾与宿主回归](progress/apple-services-09.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作

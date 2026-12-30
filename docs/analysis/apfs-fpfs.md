@@ -62,13 +62,13 @@ iOS 26.6.2（23G90）`FileProvider` 的 `__materialize_partial`（`0x1acb58248`�
 | 接口 | Ace 6 可写 APFS 行为 |
 | --- | --- |
 | `F_PUNCHHOLE`（`99`） | 处理 File Provider 使用的零标志 `fpunchhole_t`。移除占位文件对应区间的本地块，保留区间两侧、逻辑大小和占位标志。重复打洞保留同一覆盖结果。 |
-| `SHARE_RANGE`（`0x80204a4c`） | 32 字节请求包含源 fd、填充、源偏移、目标偏移和长度。要求同卷的两个不同普通文件、可读源 fd、目标写权限，以及 `com.apple.private.apfs.share-range` 与 `com.apple.private.vfs.dataless-manipulation`。起点按 APFS 块校验，短尾段须同时到达源 EOF 和目标逻辑 EOF。 |
+| `SHARE_RANGE`（`0x80204a4c`） | 32 字节请求包含源 fd、填充、源偏移、目标偏移和长度。要求同卷的两个不同普通文件、可读源 fd、目标写权限，以及 `com.apple.private.apfs.share-range` 与 `com.apple.private.vfs.dataless-manipulation`。两端起点按 APFS 块校验，占位目标起点还须对齐到 VM 页。短尾段须同时到达源 EOF 和目标逻辑 EOF。 |
 | `SEEK_HOLE`／`SEEK_DATA` | 占位文件按逻辑 EOF 查询本地覆盖。尚未回填的字节作为洞。存在后续本地数据时 `SEEK_DATA` 返回其偏移。完整覆盖时，`SEEK_HOLE` 从文件内返回逻辑 EOF。普通文件按实际数据流查询。 |
 | UNSET | 进入分段模式后，只有已覆盖整个逻辑文件才可清除占位。回填进程也可显式截断至零，重新走全量回填。 |
 
 导入前同步源页面，Ace 6 为目标分配独占块，源文件保留原 extent。源稀疏区间写入已分配的零块，保证已下载的零值与缺失区间在重开后仍能区分。代价是零块占用目标空间，导入需要实际读写数据。私有扩展属性 `com.hakios.fpfs.partial` 区分分段模式与全量暂存，并和本地流、物理引用及目录统计一起提交。打洞成功、导入失败时，打洞区间仍视为待回填。后续请求可重试，inode 继续保持占位。
 
-分段读取使用直接 I/O 和中转缓冲，缺失时按所需区间请求 XNU resolver，并在返回后重新确认覆盖。同一 vnode 上相同操作与区间的并发请求可共用结果，其他请求须重新检查各自的区间。分段期间按 4 KiB APFS 块识别本地覆盖，写入和 mmap 仍沿用全量路径。真机上的请求对齐、进程权限、并发与 UBC 行为待验证。[分段回填宿主结果](../progress/apple-services-06.md)
+23G90 `FileProvider` 的 `___fpfs_get_materialization_alignment_block_invoke` 取文件系统块大小与 VM 页大小的较大值。Ace 6 的分段读取用直接 I/O 和中转缓冲区，按 APFS 块识别首个缺失区间后，将 XNU resolver 请求向两端对齐到该粒度，并截到逻辑 EOF。resolver 返回后重新检查实际覆盖。相同操作与区间的并发请求可共用结果，重复出现同一起点和长度的缺口时结束当前读取。写入和 mmap 沿用全量路径。请求权限、并发与 UBC 行为待真机验证。[分段回填宿主结果](../progress/apple-services-06.md) · [对齐与回归](../progress/apple-services-09.md)
 
 ## 普通文件可清理状态与本地空间回收
 
@@ -97,7 +97,13 @@ iOS 26.6.2（23G90）`FileProvider` 的 `__materialize_partial`（`0x1acb58248`�
 | 路径字节查询（`0xc1104a71`） | 272 字节。`_fpfs_query_purgeable_bytes` 传入级别 `3`、操作 `0`、选项 `1`，从 `0x50` 读取字节数。对普通文件查询自身标记，对目录枚举其子树。统计计入已生效标记的实际分配字节，跳过空洞、孤儿和失效标记。 |
 | 成员忙检查（`0xc0084a5e`） | `_fpfs_evict` 先设置目录占位，然后用参数 `1` 检查直属成员。按 23G90 调用约定返回首个忙成员的 inode，由 File Provider 转成 `EBUSY`。通过检查后，File Provider 自行用 `_fpfs_femptydir` 清空成员，复用文件删除、孤儿回收与目录统计。 |
 
-卷级统计扫描 Ace 6 的文件系统自用标记，目录查询只遍历请求的子树。查询使用目录访问权限，成员检查须有 dataless-manipulation entitlement 和目录写权限。保留原厂私有卸载与推测下载选项、强制撤销成员变体、原厂后台容量清理调度与原生 purgeable 索引作为兼容边界。[本轮宿主结果](../progress/apple-services-08.md)
+卷级统计扫描 Ace 6 的文件系统自用标记，目录查询只遍历请求的子树。查询使用目录访问权限，成员检查和撤销须有 dataless-manipulation entitlement 和目录写权限。23G90 的同一命令还接受参数 `0`，在占位目录范围撤销已有的直属成员 vnode。Ace 6 按目录游标读取本地成员，持有引用并校验 vnode ID，复核目录占位代数与名称对应的 inode，随后在挂载锁外执行 `vn_revoke`。设备 vnode 会返回 `ENOTSUP`，因为 XNU 的设备别名撤销可能影响其他卷。 [逐出与空间统计宿主结果](../progress/apple-services-08.md) · [成员撤销回归](../progress/apple-services-09.md)
+
+## 兼容范围与宿主复现
+
+23G90 File Provider 的常规同步根、目录统计、占位和回填、可清理标记、单文件逐出、包目录逐出及空间查询均已有可写 APFS 入口。以本地 23G90 调用链为依据，`0xc0204a45` 的主动清理触发属于测试接口，扩展 flags 的 pristine 字段也供测试调用读取。推测下载层级设置与取消复用 `0xc1104a71`，原厂要求专用卷层级并检查 `com.apple.apfs.spec_telemetry`。这些变体和原厂后台容量清理策略属于当前兼容范围之外，Ace 6 的统计和点名逐出基于自用标记。
+
+宿主入口 `hackios-xnu-kernel/common/tools/apfs/run-fpfs-tests.py` 用 Clang 或 GCC 编译同一套 APFS 事务代码，在独立的空 Data 镜像上运行。每套覆盖 12 个场景，保留的逐出、分段回填和目录占位镜像也从磁盘重读。独立 `apfsck` 在保留包占位上报告 `Inline compressed file: size is too big.`。该版本将 `decmpfs` 头的整个 64 位值作为解压大小，FPFS 包头使用高 24 位保存子项数。随回归运行的只读解析器核对了两种目录占位头、inode flags、无数据流及已发布包的子项。该检查覆盖字段和目录结构，独立的全卷检查结果仍单列。 [宿主验证与复现命令](../progress/apple-services-09.md) · [独立检查器的 decmpfs 解析](https://github.com/linux-apfs/apfsprogs/blob/1bd1c1c2140d13d1b6d2e03379316572bee70aa3/apfsck/xattr.c#L81)
 
 ## File Provider 真机验收项
 
@@ -105,7 +111,7 @@ iOS 26.6.2（23G90）`FileProvider` 的 `__materialize_partial`（`0x1acb58248`�
 | --- | --- |
 | 分段回填真机验证 | 核对 File Provider 实际的区间对齐、权限和正式发布，覆盖并发读取、失败重试与全量回填切换。 |
 | 目录回填真机验证 | 核对包目录子项计数、枚举与文件搬入的真实调用顺序，覆盖 resolver 重入、并发和中断重试。 |
-| 延迟标记、分类查询与包目录逐出 | 核对真实调用者的权限、标记类别和生效边界，验证忙成员反馈、清空、重试与再次下载的卷上结果。 |
+| 延迟标记、分类查询与包目录逐出 | 核对真实调用者的权限、标记类别和生效边界。验证忙成员反馈、vnode 撤销时打开句柄的结果，以及清空、重试与再次下载的卷上状态。 |
 | 单文件回收真机验证 | 核对 File Provider 的实际权限、UBC 失效、打开文件的并发行为，以及逐出后的 resolver 重新下载。 |
 
 File Provider 注册域、占位文件回填和 iCloud Drive 端到端同步需另行验证。 [同步根宿主结果](../progress/apple-services-02.md) · [目录统计宿主结果](../progress/apple-services-03.md)
