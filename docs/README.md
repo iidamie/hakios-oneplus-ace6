@@ -60,6 +60,7 @@
 - [APFS File Provider 真机前收尾与宿主回归](progress/apple-services-09.md)
 - [Apple 服务与 FPFS 联合载荷](progress/apple-services-10.md)
 - [Apple ID 与 App Store 宿主适配](progress/apple-services-11.md)
+- [脱离 Mac 的 FairPlay 身份服务打包与宿主校验](progress/apple-services-12.md) · [接口分析](analysis/fairplay-services.md)
 - [功能待办](backlog/README.md)
 
 ## 2. 使用、开发与设备操作

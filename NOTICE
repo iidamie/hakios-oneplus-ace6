@@ -1,0 +1,14 @@
+Third-party compatibility references
+=====================================
+
+- [GIT-LINCC/nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26)
+  provides the on-device Anisette, NAC and APNs identity-service design and
+  the store/identity injection reference used by the Ace 6 integration.
+  The services referenced by this repository retain their upstream licenses,
+  including GPL-3.0-or-later for the original FairPlay/APNs userland tools.
+
+- [apple-auth/apple-auth](https://github.com/apple-auth/apple-auth) provides
+  the clean-room ADI implementation used by the Anisette reference service.
+
+- [Unicorn Engine](https://github.com/unicorn-engine/unicorn) provides the
+  isolated ARM64 execution support used by the NAC reference service.

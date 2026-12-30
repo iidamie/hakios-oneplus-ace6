@@ -46,7 +46,7 @@
 | 🟡 | 传感器 | 已验证加速度计、陀螺仪、原始磁场、六轴姿态及 Safari 左右自动横屏，SSC 磁场校准与九轴四元数已验证到驱动接口。前置光感自动亮度、接近熄屏和恢复已在 PLQ110 真机验证，随 SSC 注册表一并打包。[自动旋转](docs/progress/motion-11.md) · [磁场与姿态](docs/progress/motion-14.md) · [环境光与接近](docs/progress/environment-14.md) |
 | 🟡 | 电池与温控 | 已验证 SN28Z729 双电芯与整包电压、SOC、容量、循环次数、USB 供电热插拔和 SDP 充电。SDP 接入原厂认证、ICL/FCC/FV 投票及双路温感保护资格，已验证冷启动和拔插恢复。电池健康详情、充满与暂停的界面验收及其他充电协议待完成。[电池与 SDP 验收](docs/progress/ace6-status.md#system03-电池与-usb-供电) |
 | ❌ | 蓝牙与定位 | 蓝牙配对、音频与卫星定位尚无可用链路。系统指南针未通过验收，定位服务设置页可能卡住，定位专项暂缓。[运动驱动记录](docs/progress/motion-14.md) |
-| ❌ | FairPlay 与 App Store | 原生 FairPlay 与 App Store 暂不支持，FairPlay 专项暂缓 |
+| 🟡 | FairPlay 与 App Store | 独立分支已接入脱离 Mac 的端侧身份服务可选打包入口，覆盖 Anisette、NAC 与 APNs 证书签发，尚未在 Ace 6 上机验收。商店下载、安装和授权校验继续运行原厂代码。[移植范围](docs/analysis/fairplay-services.md) |
 
 [真机验证记录](docs/progress/ace6-status.md) · [更新日志](CHANGELOG.md) · [功能待办](docs/backlog/README.md)
 
@@ -80,6 +80,8 @@ cd hakios-oneplus-ace6
 | `TrollStore` | `opa334/TrollStore` | iOS 26 用户态兼容和 Ace 6 打包 |
 
 三个组件独立基于各自官方上游的 Git 历史。顶层和组件的 `dev` 分支按统一轮次记录开发快照。顶层 `main` 和组件 `ace6-port` 发布经真机验证有效的修改。顶层仓库通过子模块固定每轮的构建提交。K90 和 Ace 6 在相同官方仓库的 Fork 网络中并行维护。Ace 6 的仓库组织、文档结构及部分移植实现参考 [REDMI K90 项目](https://github.com/iola1999/hackios-redmi-k90-annibale)。板级部分实现参考 [PLQ110 社区移植](https://github.com/SUlTlUS/hackios-oneplus-ace6-plq110)。
+
+脱离 Mac 的 Anisette、NAC 与 APNs 身份服务设计及用户态注入参考 [GIT-LINCC/nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26)。参考工具及其依赖继续遵循各自的上游许可证，详见 [NOTICE](NOTICE)。
 
 [文档索引](docs/README.md) · [提交与维护约定](AGENTS.md) · [更新日志](CHANGELOG.md)
 
