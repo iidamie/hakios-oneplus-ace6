@@ -6,6 +6,7 @@
 - 读取线材 e-marker、扩展功率和 ADSP MOS 状态。固件 MOS 在探测中开启时，确认关闭后恢复普通 DCP AICL。[验证范围](docs/progress/battery-60.md)
 - 通过 GENI SE8 读取物理 SC8517，确认两路充电硬件状态后交接 DCP，并记录 PDO、线材和适配器共同约束的源端上限。宿主回归与内核构建通过，真机验收待完成。[验证范围](docs/progress/battery-61.md)
 - UFCS 探测与 DCP 交接分别确认 ADSP MOS 和物理 SC8517 状态，退出时核对输入存在位及 VBUS。附件变化会使旧快照作废，退出未确认时拒绝热交接。[验证范围](docs/progress/battery-62.md)
+- 增加 SC8517 BYPASS 启停、物理 watchdog 与 MOS 阻抗电流投票的宿主覆盖。高功率路径待接入原厂认证提供方和动态保护执行链。[验证范围](docs/progress/battery-63.md)
 
 ## 开发中 QC 3.0 适配器兼容
 
