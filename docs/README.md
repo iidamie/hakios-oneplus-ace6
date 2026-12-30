@@ -67,6 +67,7 @@
 - [PLQ110 QC 3.0 适配器](progress/battery-58.md) · [原厂固定电压接口](analysis/battery-58.md)
 - [PLQ110 UFCS 能力识别](progress/battery-59.md) · [原厂 UFCS 协商链路](analysis/battery-59.md)
 - [UFCS 线材能力与 MOS 读回](progress/battery-60.md)
+- [UFCS 充电泵状态与源端限额](progress/battery-61.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)

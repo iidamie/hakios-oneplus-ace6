@@ -41,6 +41,10 @@
 
 `0x75` 是认证就绪通知。原厂由独立的 `/dev/ufcs_dev` 调用链提供认证材料，随后发起独立的认证请求，并以固件回复判定通过。23G90 目前没有接入能提供原厂认证结果的服务。SN28 的电池包认证、适配器身份字段、e-marker 和认证就绪各自有独立语义。
 
+PLQ110 同机提取的 `/odm/bin/hw/ufcsd` 经设备与宿主 SHA-256 对照。ELF 的解释器为 `/system/bin/linker64`，动态依赖包括 `libcutils.so`、`liblog.so`、`libbase.so`、`libutils.so` 和 Bionic。将此可执行文件放入辅助卷无法在 23G90 启动原厂服务。高功率入口需要可在目标系统运行的原厂认证提供方，以及属于当前附件会话的固件验证结果。
+
 同机 `oplus_chg_adsp_cp_get_work_status()` 的非 SOCCP 分支使用 USB GET `0x32`、属性 `0x27` 读取 ADSP MOS。物理 SC8517 另经 GENI SE8 访问，安装模块的 `sc8517_cp_get_work_status()` 在 I²C 地址 `0x69` 读取寄存器 `0x02` 的 bit 0。原厂启动 SC8517 时设置 1000 ms watchdog。SE8 和 SN28 所在的 SE1 共享 I²C hub 的核心时钟和互连。接入 SC8517 前需处理共享资源的持有与恢复，并保留故障中断、watchdog 和关断读回。
 
 原厂的 11 V／10.95 A 是板级能力上限。PLQ110 设备树选择 `pps_ufcs_curve_v2`，按 SOC、温区和电芯电压切换曲线，并独立进行温度和阻抗限流。验收应按时间关联能力、请求、实测 VBUS／IBUS、电池电流及活跃保护投票。静态能力与每次测得的源端功率分别记录。[原厂 UFCS 策略](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_ufcs.c)
+
+本机曲线选择读取 `COMM_ITEM_UI_SOC`、`COMM_ITEM_SHELL_TEMP` 和 `GAUGE_ITEM_VOL_MAX`。曲线每档包含目标 VBUS、单电芯电压上限、目标 IBUS、标志及停留时间。原厂用持续超阈值或档位时限推进曲线，另外对温控、阻抗、抑制与电池保护计算最小有效电流投票。外壳温度与 SN28 电池温度各有独立来源。原厂阻抗表在平均值达到 125、130 和 190 mΩ 时依次降到 10、8 和 5 A，达到 480 mΩ 时停止。宿主回放只验证曲线和阈值选择，未包含真实电流控制、温度状态机及充电泵运行保护。[原厂曲线](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/strategy/oplus_strategy_pps_ufcs_curve_v2.c) · [原厂阻抗投票](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_impedance_check.c)
