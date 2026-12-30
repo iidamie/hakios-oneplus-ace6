@@ -12,7 +12,7 @@
 - 电池健康详情持续加载，恢复专项暂缓。恢复时先补齐真实的性能管理状态来源，再对照原厂设置进程验证 `powerd` 的健康记录、首次解锁迁移和 IOPS 字段。[23G90 加载条件](../analysis/battery-21.md#电池健康) · [生产链与恢复条件](../progress/battery-26.md)
 - USB DCP 已接入原厂 5 V／10 W 预算、AICL 阶梯、温度与电压档位。真机确认 2000 mA ICL、2200 mA 硬件 FCC 和净充电。物理过热关断与恢复及原厂 cooldown 等级映射待验。[DCP 真机验收](../progress/battery-56.md#plq110-真机结果) Wi-Fi 遥测已在 PLQ110、23G90 验证手机采集、充电器换线和电脑接收进程重启续传。启动高输出阶段源日志覆盖 18,162 字节，需改善采集吞吐。手机断网、采集进程重启、离线缓存导入及休眠连续性仍待真机验证。[遥测结果](../progress/battery-54.md)
 - QC 2.0 和 QC 3.0 适配器已接入 5 V／9 V 开发配置，待核对实际 QC 分类、VBUS、限值读回、恒流、回落和拔插。QC 3.0 连续调压仍需确认原厂接口。[QC 2.0](../progress/battery-57.md) · [QC 3.0 适配器](../progress/battery-58.md)
-- UFCS 开发配置已接入 ADSP 能力识别、线材 e-marker、扩展功率表及 ADSP MOS 和物理 SC8517 状态读回。高功率充电待接入可运行的原厂认证服务、SC8517 启停与 watchdog、动态限额和保护执行链，再集中用原装适配器验收。[UFCS 分析](../analysis/battery-59.md) · [当前宿主验证](../progress/battery-61.md)
+- UFCS 开发配置已接入 ADSP 能力识别、线材 e-marker、扩展功率表及 ADSP MOS 和物理 SC8517 状态读回。高功率充电待接入可运行的原厂认证服务、SC8517 启停与 watchdog、动态限额和保护执行链，再集中用原装适配器验收。[UFCS 分析](../analysis/battery-59.md) · [当前验证范围](../progress/battery-62.md)
 - PLQ110 已通过 Windows 与原厂充电器之间的空闲链路换线验收。传输过程中拔线、其他主机与线缆组合待覆盖。[重枚举真机验收](../progress/usb-reenum-01.md#r3-真机验收)
 
 当前可用范围以[真机验证记录](../progress/ace6-status.md)为准。

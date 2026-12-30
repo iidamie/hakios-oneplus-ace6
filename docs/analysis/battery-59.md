@@ -43,7 +43,11 @@
 
 PLQ110 同机提取的 `/odm/bin/hw/ufcsd` 经设备与宿主 SHA-256 对照。ELF 的解释器为 `/system/bin/linker64`，动态依赖包括 `libcutils.so`、`liblog.so`、`libbase.so`、`libutils.so` 和 Bionic。将此可执行文件放入辅助卷无法在 23G90 启动原厂服务。高功率入口需要可在目标系统运行的原厂认证提供方，以及属于当前附件会话的固件验证结果。
 
+同机 init 配置以 `system` 身份启动 oneshot 服务，并将 `/dev/ufcs_dev` 交给 `system:system`。AArch64 指令确认服务工作线程打开该设备，调用 `read` 和 `ioctl` 后关闭。23G90 缺少运行这一原厂 ELF 的 Android 加载环境和相应字符设备服务。接入后的会话需将认证回复关联到本次附件，并在拔插、固件退出或传输丢失时作废。
+
 同机 `oplus_chg_adsp_cp_get_work_status()` 的非 SOCCP 分支使用 USB GET `0x32`、属性 `0x27` 读取 ADSP MOS。物理 SC8517 另经 GENI SE8 访问，安装模块的 `sc8517_cp_get_work_status()` 在 I²C 地址 `0x69` 读取寄存器 `0x02` 的 bit 0。原厂启动 SC8517 时设置 1000 ms watchdog。SE8 和 SN28 所在的 SE1 共享 I²C hub 的核心时钟和互连。接入 SC8517 前需处理共享资源的持有与恢复，并保留故障中断、watchdog 和关断读回。
+
+同机指令与原厂源码确认 SC8517 的 `set_work_start` 在禁用态执行 MOS 启动序列，再开启物理 watchdog。关断分支解除 MOS 使能并关闭物理 watchdog。虚拟充电泵分派 watchdog 操作，ADSP 子设备的 reset 回调在 MOS 开启时重新下发工作启动。物理 SC8517 的函数表没有对应 reset 回调。后续启停接入需按各子设备实现分别验证工作状态、故障路径和资源交接。[SC8517 驱动](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/voocphy/phy/oplus_sc8517.c) · [OnePlus ADSP HAL](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/charger_ic/oplus_hal_adsp.c)
 
 原厂的 11 V／10.95 A 是板级能力上限。PLQ110 设备树选择 `pps_ufcs_curve_v2`，按 SOC、温区和电芯电压切换曲线，并独立进行温度和阻抗限流。验收应按时间关联能力、请求、实测 VBUS／IBUS、电池电流及活跃保护投票。静态能力与每次测得的源端功率分别记录。[原厂 UFCS 策略](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_ufcs.c)
 
