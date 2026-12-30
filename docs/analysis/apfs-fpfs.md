@@ -39,7 +39,7 @@ PLQ110 的 System03 将 `/private/var` 挂载到可写 APFS Data 卷，写入走
 
 占位的 `SF_DATALESS`、`UF_COMPRESSED`、逻辑大小与 `com.apple.decmpfs` 随事务持久化。新占位的本地分配为零，回填中的目录统计反映实际分配的块。普通 flags 与 xattr 操作受限，避免占位状态被拆开修改。SET 和 UNSET 都保留原厂的 dataless-manipulation entitlement 检查，并检查目标的写权限及不可变、仅追加状态。
 
-普通的读、写、截断和 mmap 检查走 XNU 的 namespace resolver。同一个 vnode 上的并发请求可共享一次回填。调用发生在文件系统锁外，返回后重新检查 inode 和占位状态。具有 XNU 授权的回填进程可以原地写入或截断，UNSET 先同步已写入的页面。页入路径不会在 VM 回调中等待用户态。请求按全量回填处理。仍带占位标志时读取返回错误，原 vnode 若在回填期间被替换则返回 `ESTALE`。[XNU 12377.121.6 的 namespace resolver](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/vfs/vfs_syscalls.c)
+普通写入、截断和 mmap 检查请求全量回填。具有 XNU 授权的回填进程可通过原地写入、截断或移动临时文件的数据流完成全量回填，UNSET 同步已写入的页面。普通读可以分段请求，页入路径只在全量发布后进入 UBC。所有 resolver 调用在挂载锁外发出，返回后重新检查 inode 和占位状态。原 vnode 若在回填期间被替换则返回 `ESTALE`。[XNU 12377.121.6 的 namespace resolver](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/vfs/vfs_syscalls.c)
 
 为避免 mmap 检查与映射建立之间的竞态，经过 mmap 检查的 vnode 在回收前拒绝新建占位和数据流迁移。调用方的真实请求顺序、并发等待、UBC 页面和 iCloud Drive 端到端结果待真机验证。[占位与回填宿主结果](../progress/apple-services-04.md)
 
@@ -55,11 +55,26 @@ iOS 26.6.2（23G90）的 APFS SET／UNSET 与普通文件共用命令。普通�
 
 23G90 的 `fpfs_materialize` 枚举目的目录以清除旧成员，再枚举暂存目录并通过 `renameatx_np` 搬入成员。该流程可复用 Ace 6 的同卷目录操作。UNSET 或带 `XATTR_SHOWCOMPRESSION` 的授权移除负责发布内容，失败和重试期间可保留原目录 inode 与占位状态。`fpfs_pkg_promote` 使用 FinderInfo 与包标记扩展属性。占位目录的本地子树克隆返回 `ENODATA`，避免生成不完整的副本。[目录占位与回填宿主结果](../progress/apple-services-05.md)
 
+## 普通文件分段回填
+
+iOS 26.6.2（23G90）`FileProvider` 的 `__materialize_partial`（`0x1acb58248`）检查临时源的逻辑 EOF 等于源区间终点，然后在目的文件上依次打洞、导入区间并查询第一个洞。首洞到达逻辑 EOF 时，`fpfs_materialize` 可以进入清除占位的路径。原厂 APFS 的 `handle_share_range`（`0xfffffe000a4f3ae0`）要求目标范围空闲，两端均到 EOF 时允许最后一个区间带非整块长度。原厂对占位目标还检查 VM 页的对齐粒度。[XNU 12377.121.6 的 fcntl 入口](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/kern/kern_descrip.c) · [XNU 12377.121.6 的 seek 入口](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/vfs/vfs_syscalls.c)
+
+| 接口 | Ace 6 可写 APFS 行为 |
+| --- | --- |
+| `F_PUNCHHOLE`（`99`） | 处理 File Provider 使用的零标志 `fpunchhole_t`。移除占位文件对应区间的本地块，保留区间两侧、逻辑大小和占位标志。重复打洞保留同一覆盖结果。 |
+| `SHARE_RANGE`（`0x80204a4c`） | 32 字节请求包含源 fd、填充、源偏移、目标偏移和长度。要求同卷的两个不同普通文件、可读源 fd、目标写权限，以及 `com.apple.private.apfs.share-range` 与 `com.apple.private.vfs.dataless-manipulation`。起点按 APFS 块校验，短尾段须同时到达源 EOF 和目标逻辑 EOF。 |
+| `SEEK_HOLE`／`SEEK_DATA` | 占位文件按逻辑 EOF 查询本地覆盖。尚未回填的字节作为洞。存在后续本地数据时 `SEEK_DATA` 返回其偏移。完整覆盖时，`SEEK_HOLE` 从文件内返回逻辑 EOF。普通文件按实际数据流查询。 |
+| UNSET | 进入分段模式后，只有已覆盖整个逻辑文件才可清除占位。回填进程也可显式截断至零，重新走全量回填。 |
+
+导入前同步源页面，Ace 6 为目标分配独占块，源文件保留原 extent。源稀疏区间写入已分配的零块，保证已下载的零值与缺失区间在重开后仍能区分。代价是零块占用目标空间，导入需要实际读写数据。私有扩展属性 `com.hakios.fpfs.partial` 区分分段模式与全量暂存，并和本地流、物理引用及目录统计一起提交。打洞成功、导入失败时，打洞区间仍视为待回填。后续请求可重试，inode 继续保持占位。
+
+分段读取使用直接 I/O 和中转缓冲，缺失时按所需区间请求 XNU resolver，并在返回后重新确认覆盖。同一 vnode 上相同操作与区间的并发请求可共用结果，其他请求须重新检查各自的区间。分段期间按 4 KiB APFS 块识别本地覆盖，写入和 mmap 仍沿用全量路径。真机上的请求对齐、进程权限、并发与 UBC 行为待验证。[分段回填宿主结果](../progress/apple-services-06.md)
+
 ## 完整云盘还需要的能力
 
 | 能力 | 后续需要确认 |
 | --- | --- |
-| 分段回填 | 23G90 使用独立的 APFS 命令。需要确认区间查询、提交和并发读写的状态转换。 |
+| 分段回填真机验证 | 核对 File Provider 实际的区间对齐、权限和正式发布，覆盖并发读取、失败重试与全量回填切换。 |
 | 目录回填真机验证 | 核对包目录子项计数、枚举与文件搬入的真实调用顺序，覆盖 resolver 重入、并发和中断重试。 |
 | 可清理状态与本地空间回收 | 现有 `MARK_PURGEABLE` 兼容分支没有回收行为。需要核对 FPFS 的标志、统计与清理调用，并验证回收后仍能重新下载。 |
 
