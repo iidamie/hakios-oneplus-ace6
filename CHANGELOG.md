@@ -7,6 +7,7 @@
 - 通过 GENI SE8 读取物理 SC8517，确认两路充电硬件状态后交接 DCP，并记录 PDO、线材和适配器共同约束的源端上限。宿主回归与内核构建通过，真机验收待完成。[验证范围](docs/progress/battery-61.md)
 - UFCS 探测与 DCP 交接分别确认 ADSP MOS 和物理 SC8517 状态，退出时核对输入存在位及 VBUS。附件变化会使旧快照作废，退出未确认时拒绝热交接。[验证范围](docs/progress/battery-62.md)
 - 增加 SC8517 BYPASS 启停、物理 watchdog 与 MOS 阻抗电流投票的宿主覆盖。高功率路径待接入原厂认证提供方和动态保护执行链。[验证范围](docs/progress/battery-63.md)
+- 修复 UFCS 在 DP/DM 准备阶段中断时的电源交接，并使已替换通道上的探测结果失效。增加认证判决、看门狗续期、动态限流和保护退出的宿主回归。[验证范围](docs/progress/battery-64.md)
 
 ## 开发中 QC 3.0 适配器兼容
 
