@@ -71,6 +71,7 @@
 - [UFCS 会话退出与电源交接](progress/battery-62.md)
 - [UFCS 原厂服务接口与充电泵宿主验证](progress/battery-63.md) · [设备接口与 BYPASS 保护](analysis/battery-63.md)
 - [UFCS 会话有效性与动态保护宿主回归](progress/battery-64.md) · [原厂认证判决和温控来源](analysis/battery-64.md)
+- [UFCS 充电泵职责与安全交接](progress/battery-65.md) · [板级充电泵与温度降额](analysis/battery-65.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)

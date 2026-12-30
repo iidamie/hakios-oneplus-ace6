@@ -10,6 +10,8 @@
 
 ## 看门狗与保护输入
 
+PLQ110 后续按设备树核对了通用 HAL 中各回调的实际可用性。板级结论见 [battery-65](battery-65.md#原厂充电泵职责)。
+
 原厂 UFCS 监控周期为 500 ms。虚拟泵的 ADSP 子设备先读 MOS 工作状态，确认开启后才重发该工作状态。SC8517 的物理看门狗由物理驱动单独配置。同机物理驱动没有与 ADSP 子设备相同的续期回调。宿主状态机验证续期到期、单个在途续期、确认超时或失败和关断读回；真实 ADSP 续期发送、SC8517 启停及动态 PDO 调节尚未接入运行路径。[充电泵启停证据](battery-63.md#sc8517-与动态电流约束)
 
 原厂 UFCS 温区策略读取 `COMM_ITEM_SHELL_TEMP`。原厂公共充电层在所需条件下使用 `shell_back`，并包含电池温度回退与补偿。同机 `horae_shell_temp.ko` 的指令确认 `/proc/shell-temp` 写入分区温度供热区读取。设备存在该端点，且 `shell_back` 返回 28714 m°C。温度模型仍需接入 23G90。SN28 已向电源策略发布两路电芯的最低和最高电压，分别可用于阻抗估算和电压保护；连接器 NTC 保持走现有独立保护链。[原厂公共充电层](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_comm.c)
