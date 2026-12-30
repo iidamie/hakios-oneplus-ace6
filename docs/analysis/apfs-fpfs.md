@@ -33,7 +33,7 @@ PLQ110 的 System03 将 `/private/var` 挂载到可写 APFS Data 卷，写入走
 
 | 接口 | Ace 6 可写 APFS 行为 |
 | --- | --- |
-| SET（`0x80104a39`） | 接受 16 至 3802 字节的载荷。普通文件头的 magic 为 `0x636d7066`，type 为 `0x80000001`，后接 64 位逻辑大小和可选元数据。本轮只允许在单链接、空数据流的普通文件上新建占位。重复提交相同载荷保留当前状态。 |
+| SET（`0x80104a39`） | 接受 16 至 3802 字节的载荷。普通文件头的 magic 为 `0x636d7066`，type 为 `0x80000001`，后接 64 位逻辑大小和可选元数据。普通文件须为单链接且数据流为空。重复提交相同载荷保留当前状态。 |
 | UNSET（`0x80044a7a`） | 清除占位状态并以本地数据流为准。持有 `com.apple.private.vfs.dataless-manipulation` 的调用方也可以用带 `XATTR_SHOWCOMPRESSION` 的属性移除完成同一转换。 |
 | `F_MOVEDATAEXTENTS`（`69`） | 沿用 XNU 对私有权限、两个文件描述符和写权限的检查。可将临时文件的独占 extent 移入同卷空占位文件。移动保留数据块和空洞，更新 extent 所属流、两个 inode 和目录统计。目标保持占位，直到清除状态。 |
 
@@ -41,13 +41,26 @@ PLQ110 的 System03 将 `/private/var` 挂载到可写 APFS Data 卷，写入走
 
 普通的读、写、截断和 mmap 检查走 XNU 的 namespace resolver。同一个 vnode 上的并发请求可共享一次回填。调用发生在文件系统锁外，返回后重新检查 inode 和占位状态。具有 XNU 授权的回填进程可以原地写入或截断，UNSET 先同步已写入的页面。页入路径不会在 VM 回调中等待用户态。请求按全量回填处理。仍带占位标志时读取返回错误，原 vnode 若在回填期间被替换则返回 `ESTALE`。[XNU 12377.121.6 的 namespace resolver](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/vfs/vfs_syscalls.c)
 
-包目录、分段回填接口和从已有本地数据生成占位仍待适配。为避免 mmap 检查与映射建立之间的竞态，经过 mmap 检查的 vnode 在回收前拒绝新建占位和数据流迁移。调用方的真实请求顺序、并发等待、UBC 页面和 iCloud Drive 端到端结果待真机验证。[占位与回填宿主结果](../progress/apple-services-04.md)
+为避免 mmap 检查与映射建立之间的竞态，经过 mmap 检查的 vnode 在回收前拒绝新建占位和数据流迁移。调用方的真实请求顺序、并发等待、UBC 页面和 iCloud Drive 端到端结果待真机验证。[占位与回填宿主结果](../progress/apple-services-04.md)
+
+## 普通目录与包目录占位
+
+iOS 26.6.2（23G90）的 APFS SET／UNSET 与普通文件共用命令。普通目录用 type `0x80000001`，大小字段保存逻辑子项数。包目录用 type `0x80000002`，字段低 40 位为包的逻辑总字节数，高 24 位为包根的逻辑子项数。两种目录都将完整载荷保存在 `com.apple.decmpfs`。包根也可以先有本地成员，SET 和后续载荷更新均保留这些成员。[XNU 12377.121.6 的 decmpfs 格式](https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/sys/decmpfs.h)
+
+| 接口 | Ace 6 可写 APFS 行为 |
+| --- | --- |
+| `ATTR_DIR_ENTRYCOUNT` | 占位时返回头部的逻辑子项数。清除状态后返回当前目录的实际子项数。 |
+| `GET_DIR_STATS` | 保留维护模式的检查。包目录占位时，成功查询的字节字段采用包头里的逻辑字节数，递归计数和代数来自现有统计。写入器内部仍按实际目录项和分配块维护统计。 |
+| 子项查找与枚举 | 分别发送带路径分量的 LOOKUP 和目录 READ 请求。resolver 在挂载锁外调用，授权进程可以直接读取本地目录记录并执行回填。成功返回后重新检查原 vnode，失效的目录返回 `ESTALE`，已经更新为另一占位状态时返回 `EAGAIN`。 |
+
+23G90 的 `fpfs_materialize` 枚举目的目录以清除旧成员，再枚举暂存目录并通过 `renameatx_np` 搬入成员。该流程可复用 Ace 6 的同卷目录操作。UNSET 或带 `XATTR_SHOWCOMPRESSION` 的授权移除负责发布内容，失败和重试期间可保留原目录 inode 与占位状态。`fpfs_pkg_promote` 使用 FinderInfo 与包标记扩展属性。占位目录的本地子树克隆返回 `ENODATA`，避免生成不完整的副本。[目录占位与回填宿主结果](../progress/apple-services-05.md)
 
 ## 完整云盘还需要的能力
 
 | 能力 | 后续需要确认 |
 | --- | --- |
-| 包目录与分段回填 | 23G90 区分普通文件与包目录载荷，分段物化使用独立的 APFS 命令。需要验证包目录的子项计数、查找、枚举与分段状态转换。 |
+| 分段回填 | 23G90 使用独立的 APFS 命令。需要确认区间查询、提交和并发读写的状态转换。 |
+| 目录回填真机验证 | 核对包目录子项计数、枚举与文件搬入的真实调用顺序，覆盖 resolver 重入、并发和中断重试。 |
 | 可清理状态与本地空间回收 | 现有 `MARK_PURGEABLE` 兼容分支没有回收行为。需要核对 FPFS 的标志、统计与清理调用，并验证回收后仍能重新下载。 |
 
 File Provider 注册域、占位文件回填和 iCloud Drive 端到端同步需另行验证。 [同步根宿主结果](../progress/apple-services-02.md) · [目录统计宿主结果](../progress/apple-services-03.md)
