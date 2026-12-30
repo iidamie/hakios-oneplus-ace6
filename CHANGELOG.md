@@ -3,6 +3,7 @@
 ## 开发中 UFCS 能力识别
 
 - 使用 PLQ110 原厂 ADSP 接入 UFCS 握手、设备信息、PDO 和退出确认。宿主回归与内核构建通过。原装适配器真机验收及高功率充电待完成。[验证范围](docs/progress/battery-59.md)
+- 读取线材 e-marker、扩展功率和 ADSP MOS 状态。固件 MOS 在探测中开启时，确认关闭后恢复普通 DCP AICL。[验证范围](docs/progress/battery-60.md)
 
 ## 开发中 QC 3.0 适配器兼容
 

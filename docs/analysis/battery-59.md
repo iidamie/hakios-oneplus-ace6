@@ -34,3 +34,13 @@
 模式 11 验证原厂 ADSP 识别和退出。它在确认的普通 DCP 附件上，以现有保护和初始 500 mA buck 限值开始。探测期间独占 PMIC 请求槽，拔插或保护变更后排空已发请求。只有固件运行状态退回 0 后才结束已建立的会话。现有 SDP/DCP 充电策略负责其余状态。
 
 高功率验收还依赖可用的原厂认证服务和真实认证结果、线材能力、SC8517 硬件资源与读回、温度和阻抗保护、原厂功率曲线以及有线协议仲裁。应在这些路径完整后，用 Wi-Fi 遥测分别记录适配器能力、VBUS、IBUS、电池电流及保护退出。
+
+## 原厂线材、功率能力和 MOS 状态
+
+同机安装版本的 `oplus_chg_adsp_ufcs_get_emark_info()` 和 `oplus_chg_adsp_ufcs_get_power_info_ext()` 使用同一个 20 字节缓冲请求，分别使用 ID 2 和 ID 1。通知分别为 `0x76` 和 `0x77`。原厂最多检查 e-marker 60 次、扩展功率 20 次，间隔均为 10 ms。e-marker 只消费首个 64 位字，包含线材类别、硬件版本及以 10 mV／10 mA 编码的电压电流上限。扩展功率表可区分 UFCS、PPS 和 SVOOC，需结合 PDO 以及线材限值解释。
+
+`0x75` 是认证就绪通知。原厂由独立的 `/dev/ufcs_dev` 调用链提供认证材料，随后发起独立的认证请求，并以固件回复判定通过。23G90 目前没有接入能提供原厂认证结果的服务。SN28 的电池包认证、适配器身份字段、e-marker 和认证就绪各自有独立语义。
+
+同机 `oplus_chg_adsp_cp_get_work_status()` 的非 SOCCP 分支使用 USB GET `0x32`、属性 `0x27` 读取 ADSP MOS。物理 SC8517 另经 GENI SE8 访问，安装模块的 `sc8517_cp_get_work_status()` 在 I²C 地址 `0x69` 读取寄存器 `0x02` 的 bit 0。原厂启动 SC8517 时设置 1000 ms watchdog。SE8 和 SN28 所在的 SE1 共享 I²C hub 的核心时钟和互连。接入 SC8517 前需处理共享资源的持有与恢复，并保留故障中断、watchdog 和关断读回。
+
+原厂的 11 V／10.95 A 是板级能力上限。PLQ110 设备树选择 `pps_ufcs_curve_v2`，按 SOC、温区和电芯电压切换曲线，并独立进行温度和阻抗限流。验收应按时间关联能力、请求、实测 VBUS／IBUS、电池电流及活跃保护投票。静态能力与每次测得的源端功率分别记录。[原厂 UFCS 策略](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/oplus_chg_ufcs.c)
