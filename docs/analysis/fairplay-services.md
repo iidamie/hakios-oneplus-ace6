@@ -12,6 +12,8 @@
 - `redwood_nacd` 在 `127.0.0.1:19836` 运行官方 macOS 恢复包内的签名函数，提供 NAC、APNs 证书签发和 IDS validation。签名材料在首次使用时按范围读取并核对固定摘要，缓存位于 `/private/var/hakios_sapd/nac/`。
 - `libredwood26_store.dylib` 为账户和商店进程提供本机 Anisette 地址、NAC 配置、软件 EC-P256 与 IDS validation 桥接。参考提交同时包含 App Store 下载改写，但此前 Ace 6 套件只把此库注入账户和 IDS 进程。
 
+Anisette 地址文件是两个 root 守护进程和 mobile 账号进程之间的启用开关。参考实现以 `0644 root:wheel` 写入 `/private/var/hakios_sapd/anisette_url.txt`，状态目录为 `0755`。只把文件设为 root 私有会使 `akd`、`accountsd`、`appleaccountd` 和 `identityservicesd` 中的注入库读取失败，从而误走不存在的硬件 ADI 路径。NAC 配置文件同样需要让 mobile 进程读取，其私有签名材料继续留在仅 root 可访问的 `nac` 子目录。
+
 参考 App Store 下载与解密链路分为五段。
 
 1. `appstored` 的下载任务在确认本机 Anisette 可用后，以同一账号和 GUID 再请求不含 `dpInfo` 的 Variant B IPA，并更新安装资产的元数据。
