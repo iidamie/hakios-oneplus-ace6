@@ -74,6 +74,7 @@
 - [UFCS 充电泵职责与安全交接](progress/battery-65.md) · [板级充电泵与温度降额](analysis/battery-65.md)
 - [UFCS 三路 ADC5 温感与过热保护](progress/battery-66.md) · [原厂 ADC 配置与热保护](analysis/battery-66.md)
 - [UFCS 启动电压与动态电流回放](progress/battery-67.md) · [原厂 PDO 与物理看门狗证据](analysis/battery-67.md)
+- [UFCS PDO 两段事务与应答代次](progress/battery-68.md) · [原厂传输和部分失败](analysis/battery-68.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)

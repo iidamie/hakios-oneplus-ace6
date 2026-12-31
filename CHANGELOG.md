@@ -11,6 +11,7 @@
 - 修复 UFCS 关断跨附件与通道代次的问题。宿主回归覆盖 SC8517 看门狗配置读回及原厂外壳温度降额。[验证范围](docs/progress/battery-65.md)
 - 接入 PLQ110 电池座、USB 座及充电 MOS 的 ADC5 温感，并在宿主验证 80 °C 启动门槛和连续超限停机。[验证范围](docs/progress/battery-66.md)
 - 接收原厂 ADSP power-ready 通知，增加 PLQ110 BYPASS 启动与 OnePlus 动态电流请求的宿主回放。[验证范围](docs/progress/battery-67.md)
+- UFCS 探测按附件和通道代次校验 PMIC 应答，增加两段 PDO 写入、部分失败与安全退出请求的宿主回归。[验证范围](docs/progress/battery-68.md)
 
 ## 开发中 QC 3.0 适配器兼容
 
