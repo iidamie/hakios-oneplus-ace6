@@ -1,0 +1,15 @@
+diff --git a/qemu/target/arm/translate-a64.c b/qemu/target/arm/translate-a64.c
+--- a/qemu/target/arm/translate-a64.c
++++ b/qemu/target/arm/translate-a64.c
+@@ -232,7 +232,11 @@ static TCGv_i64 clean_data_tbi(DisasContext *s, TCGv_i64 addr)
+      * the TLB, dropping the TBI during translation.  But for user-only
+      * mode we don't have that option, and must remove the top byte now.
+      */
++#ifdef ACE6_LINUX_USER_TBI
++    gen_top_byte_ignore(s, clean, addr, s->tbid);
++#else
+     tcg_gen_mov_i64(tcg_ctx, clean, addr);
++#endif
+     return clean;
+ }
+ 
