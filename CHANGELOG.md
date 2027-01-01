@@ -14,7 +14,7 @@
 - UFCS 探测按附件和通道代次校验 PMIC 应答，增加两段 PDO 写入、部分失败与安全退出请求的宿主回归。[验证范围](docs/progress/battery-68.md)
 - UFCS 电池 worker 按原厂计数保护三路 BTB 温感，停机后限制普通充电 ICL。接入持有 SC8517 时的关断读回与退出交接。[验证范围](docs/progress/battery-69.md)
 - 增加 5 V UFCS 会话认证配置，按需运行同机原版 `ufcsd`，由 ADSP 确认当前附件的认证结果，并核对 SC8517 看门狗关断状态。[验证范围](docs/progress/battery-78.md)
-- 原装适配器在 PLQ110 上通过 SC8517 预检并进入提供方请求阶段。修复认证请求取消后客体反复读取的问题，已通过宿主回归，实际取消原因和 ADSP 判决待真机确认。[验证范围](docs/progress/battery-78.md)
+- 修复 UFCS 请求撤销后客体反复读取，以及停泵通知误撤销 5 V 探测的问题。PLQ110 真机验证原版 `ufcsd` 可在停泵通知后完成提交并正常退出。ADSP 供应应答解析仍待排查。[验证范围](docs/progress/battery-78.md)
 
 ## 开发中 QC 3.0 适配器兼容
 
