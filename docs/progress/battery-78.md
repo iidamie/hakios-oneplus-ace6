@@ -68,6 +68,22 @@ Clang 和 GCC ASan/UBSan 均通过，包括短供应应答、零长度、超过 
 
 PLQ110 从 RAM 启动 23G90 后，初次连接电脑完成双向各 65,536 字节 USB 校验。换接原装充电器后，Wi-Fi 遥测确认原版 ufcsd 提交并正常退出。ADSP 供应回复实际声明 1 字节，r8 接受并进入后续协商，确认了 r7 的长度误判。
 
-START 应答到达后，状态机在 WAIT_HANDSHAKE 阶段超时，未收到可用于本次会话的握手通知。随后 SC8517 关断和 ADSP 退出读回完成，普通 5 V DCP 输入限流请求及读回均为 2 A。本次仍未取得适配器认证判决。原厂安装模块在 START 应答后轮询 12 次、每次间隔 10 ms，握手通知为何缺失仍需核对启动前的协议仲裁与 DP/DM 状态。
+START 应答到达后，状态机在 WAIT_HANDSHAKE 阶段记录 `error=89`（XNU 的 `ECANCELED`）。后续复核确认是会话取消，无法凭这条日志判断固件是否发送了握手通知。随后 SC8517 关断和 ADSP 退出读回完成，普通 5 V DCP 输入限流请求及读回均为 2 A。本次仍未取得适配器认证判决。原厂安装模块在 START 应答后轮询 12 次，每次间隔 10 ms。
 
 Wi-Fi 接收端保存了 4,706 条连续记录，覆盖充电器换接。接回电脑后，Windows 识别运行时 USB，双向各 65,536 字节校验通过。Android 随后完成启动，SN28Z729 重新绑定。此次未捕获五指退出标记。
+
+## battery-78-r9 板级 VOOC PHY 路由修正
+
+PLQ110 原厂设备树在 `oplus,vooc` 节点设置 `oplus,voocphy_support = <2>`。同机 `oplus_chg_v2.ko` 的 `oplus_vooc_probe` 读取该值，`oplus_vooc_get_voocphy_support` 返回对应字段。`oplus_adsp_voocphy_enable` 在 `0x1f2fe8` 调用该 getter，并在 `0x1f2fec` 至 `0x1f2ff0` 检查类型是否为 1。只有类型 1 才向 ADSP 发送 `USB_VOOCPHY_ENABLE`。逻辑切换入口使用 `oplus,adsp_dpdm_switch`，仍遵守板级 PHY 类型检查。[原厂 HAL](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/charger_ic/oplus_hal_adsp.c#L2377)
+
+同机原厂 Android 换接原装充电器时，追踪保留全部 714 条记录。协议仲裁选择 UFCS 后直接发送 `0x33/0x36/1`，启动和退出期间均无 `0x33/0x10/0`。START 在 2.17 ms 后应答，随后 60.34 ms 收到 type 2、16 字节的 `0x71`，再过 102.65 ms 收到 `0x75`。原厂在握手前和拔线后也发出 `0x73`。r8 在握手前额外写入 `0x33/0x10/0`，并把同一写入用作退出交接。现场追踪与安装模块共同确认了这个板级路由差异。
+
+r9 用 START 建立会话，并在 START 排入传输队列后保留所有权。确认超时、回复被拒绝或发生拔线时，仍须确认 ADSP 会话已退出、MOS 及 SC8517 处于关断状态、输入和 VBUS 读回有效，才交回普通充电。保留 5 V 探测、真实握手和独立认证判决。移除板级多余写入后能否恢复 HakiOS 握手，待 23G90 真机验收。
+
+Clang 和 GCC ASan/UBSan 均通过，包括 START 拒绝、超时后的关断交接和既有 UFCS、SDP、DCP、QC 回归。两套编译器各通过 1,367 个 UFS 用例。23G90 内核编译并链接 105 个单元。载荷只替换内核，复用 System03、Boot、Stage1、Wi-Fi、辅助 APFS 及原启动参数，Windows 和 WSL 回读均通过。
+
+PLQ110 从 RAM 启动 23G90，首次 USB 双向各 65,536 字节校验通过。Wi-Fi 遥测记录了认证端点就绪、原装充电器识别为类型 9、原版 `ufcsd` 提交后正常退出，以及 ADSP 接受 1 字节供应回复。START 应答后，r9 仍在 WAIT_HANDSHAKE 阶段记录 `ECANCELED`。现场还收到 `0x73`，该事件在充电泵已关断时不触发会话取消。随后 SC8517 关断和 ADSP 退出读回完成，普通 5 V DCP 输入限流请求及读回均为 2 A。未观察到可用握手或认证判决。
+
+原厂 `oplus_plugin_irq_work()` 先查询 `USB_IN_STATUS`，确认输入从有到无时才清除 UFCS 握手及就绪状态。原厂追踪在同一次原装充电器插入期间观察到多次 `BC_PLUGIN_IRQ`，其中一次在 `0x71`、`0x75` 之后。Ace 6 的通知接收层目前会直接用 `0x57` 及其他 Type-C 状态提示推进附件代次。r9 记录了 WAIT_HANDSHAKE 取消，但未保存触发取消的分支和原始通知码。应核对取消原因、通知和实际输入状态，保留真实拔插、保护和 GLINK 通道更换触发的失效语义。[原厂插拔处理](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/charger_ic/oplus_hal_adsp.c#L6172)
+
+Wi-Fi 保存了 4,929 条连续编号的遥测记录。换接前和接回电脑后均通过 USB 双向各 65,536 字节校验。随后 Android 启动完成，SN28Z729 重新绑定。USB 和 Wi-Fi 归档中均未捕获五指触发标记。
