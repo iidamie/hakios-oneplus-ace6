@@ -88,6 +88,7 @@
 - [USB 数据会话与 UFCS 握手](progress/battery-80.md)
 - [UFCS 认证应答长度](progress/battery-81.md)
 - [UFCS 认证后的能力读取顺序](progress/battery-82.md)
+- [UFCS 探测电压读回](progress/battery-83.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
