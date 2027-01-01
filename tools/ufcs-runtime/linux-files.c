@@ -1,6 +1,7 @@
 #define _DARWIN_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #include "linux-exec.h"
+#include <sys/ioctl.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -45,6 +46,7 @@ int ace6_guest_errno(int host_error)
     switch (host_error) {
     case ENOENT: return ACE6_ENOENT;
     case EINTR: return ACE6_EINTR;
+    case ENXIO: return ACE6_ENXIO;
     case EBADF: return ACE6_EBADF;
     case EAGAIN: return ACE6_EAGAIN;
     case ENOMEM: return ACE6_ENOMEM;
@@ -53,8 +55,10 @@ int ace6_guest_errno(int host_error)
     case ENOTDIR: return ACE6_ENOTDIR;
     case EINVAL: return ACE6_EINVAL;
     case EMFILE: return ACE6_EMFILE;
+    case ENOTTY: return ACE6_ENOTTY;
     case ENAMETOOLONG: return ACE6_ENAMETOOLONG;
     case EOVERFLOW: return ACE6_EOVERFLOW;
+    case ECANCELED: return ACE6_ECANCELED;
     default: return ACE6_EIO;
     }
 }
@@ -136,7 +140,7 @@ static int read_path(struct ace6_guest *guest, uint64_t address, char path[ACE6_
 
 static bool descriptor_active(const struct ace6_guest_fd *file)
 {
-    return file->host >= 0 || file->fixture;
+    return file->host >= 0 || file->fixture || file->provider;
 }
 
 static int64_t open_guest(struct ace6_guest *guest, const char *path, uint64_t flags)
@@ -152,6 +156,14 @@ static int64_t open_guest(struct ace6_guest *guest, const char *path, uint64_t f
     struct ace6_guest_fd *file = &guest->files[descriptor];
     if (strcmp(path, "/dev/ufcs_dev") == 0) {
         guest->probes++;
+        if (guest->bridge && guest->provider_fd >= 0 && flags == 2) {
+            for (size_t index = 3; index < ACE6_GUEST_FDS; index++) {
+                if (guest->files[index].provider) return -ACE6_EACCES;
+            }
+            file->provider = true;
+            strcpy(file->path, path);
+            return (int64_t)descriptor;
+        }
         if (!guest->exit_fixture || guest->exit_read || flags != 2) {
             return -ACE6_ENOENT;
         }
@@ -283,6 +295,40 @@ static int64_t write_log(struct ace6_guest *guest, const uint64_t args[6], bool 
     return written < 0 ? -ace6_guest_errno(errno) : written;
 }
 
+static int64_t provider_call(struct ace6_guest *guest, struct ace6_guest_fd *file,
+                             unsigned number, const uint64_t args[6])
+{
+    if (number == 63) {
+        struct ace6_ufcs_provider_command command = guest->provider_command;
+        if (args[2] != sizeof(command)) return -ACE6_EINVAL;
+        if (file->consumed) {
+            if (!guest->provider_submitted) return -ACE6_EAGAIN;
+            if (guest->exit_read) return 0;
+            ssize_t count = read(guest->provider_fd, &command, sizeof(command));
+            if (count < 0) return -ace6_guest_errno(errno);
+            const struct ace6_ufcs_provider_command exit_command = {0};
+            if (count != sizeof(command) || memcmp(&command, &exit_command, sizeof(command))) return -ACE6_EIO;
+        }
+        if (!ace6_guest_write(guest, args[1], &command, sizeof(command))) return -ACE6_EFAULT;
+        guest->exit_read = file->consumed;
+        file->consumed = true;
+        return sizeof(command);
+    }
+    if (number == 29) {
+        if (args[1] != ACE6_UFCS_GUEST_IOCTL) return -ACE6_ENOTTY;
+        if (!file->consumed || guest->provider_submitted) return -ACE6_EINVAL;
+        struct ace6_ufcs_provider_reply reply;
+        if (!ace6_guest_read(guest, args[2], &reply, sizeof(reply))) return -ACE6_EFAULT;
+        int result = ioctl(guest->provider_fd, ACE6_UFCS_PROVIDER_IOCTL, &reply);
+        int error = result < 0 ? ace6_guest_errno(errno) : 0;
+        volatile uint8_t *bytes = reply.bytes;
+        for (size_t i = 0; i < sizeof(reply.bytes); i++) bytes[i] = 0;
+        if (!error) guest->provider_submitted = true;
+        return -error;
+    }
+    return -ACE6_ENOSYS;
+}
+
 int64_t ace6_guest_file_call(struct ace6_guest *guest, unsigned number, const uint64_t args[6])
 {
     if (number == 48 || number == 56 || number == 78 || number == 79) {
@@ -314,15 +360,20 @@ int64_t ace6_guest_file_call(struct ace6_guest *guest, unsigned number, const ui
     }
     struct ace6_guest_fd *file = &guest->files[args[0]];
     if (number == 57) {
-        if (!file->fixture) {
+        if (file->provider) {
+            close(guest->provider_fd);
+            guest->provider_fd = -1;
+        } else if (!file->fixture) {
             close(file->host);
         }
         *file = (struct ace6_guest_fd){.host = -1};
         return 0;
     }
     if (number == 25 && args[1] == 3) {
-        return 0x8000 | (args[0] == 1 || args[0] == 2 ? 1 : (file->fixture ? 2 : 0));
+        return 0x8000 | (args[0] == 1 || args[0] == 2 ? 1 : (file->fixture || file->provider ? 2 : 0));
     }
+    if (file->provider) return provider_call(guest, file, number, args);
+    if (number == 29) return -ACE6_ENOTTY;
     if (number == 64 || number == 66) {
         return write_log(guest, args, number == 66);
     }

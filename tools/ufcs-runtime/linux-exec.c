@@ -4,8 +4,11 @@
 #include "elf-start.h"
 #include "linux-exec.h"
 
+#include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <grp.h>
+#include <pwd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -81,7 +84,7 @@ static void supervisor_trap(uc_engine *cpu, uint32_t interrupt, void *opaque)
     }
     guest->calls++;
     int64_t result = dispatch(guest);
-    if (guest->trace || result == -ACE6_ENOSYS) {
+    if (!guest->bridge && (guest->trace || result == -ACE6_ENOSYS)) {
         fprintf(stderr, "ace6-ufcs-elf: tid=%u syscall=%" PRIu64 " (%#" PRIx64 ", %#" PRIx64
                 ", %#" PRIx64 ") -> %" PRId64 "\n", guest->active, guest->syscall[6],
                 guest->syscall[0], guest->syscall[1], guest->syscall[2], result);
@@ -91,7 +94,7 @@ static void supervisor_trap(uc_engine *cpu, uint32_t interrupt, void *opaque)
     }
     const struct ace6_guest_thread *thread = &guest->threads[guest->active];
     if (thread->wake_at || thread->futex || thread->finished || guest->group_exited || guest->trap ||
-        (!guest->exit_fixture && guest->probes >= 2) || guest->calls >= 40000 ||
+        (!guest->bridge && !guest->exit_fixture && guest->probes >= 2) || guest->calls >= 40000 ||
         ace6_monotonic_ns() >= guest->deadline) {
         uc_emu_stop(cpu);
     }
@@ -113,7 +116,7 @@ static int64_t dispatch(struct ace6_guest *guest)
     }
     unsigned number = (unsigned)guest->syscall[6];
     switch (number) {
-    case 25: case 44: case 48: case 56: case 57: case 63: case 64: case 66: case 67: case 78: case 79: case 80:
+    case 25: case 29: case 44: case 48: case 56: case 57: case 63: case 64: case 66: case 67: case 78: case 79: case 80:
         return ace6_guest_file_call(guest, number, guest->syscall);
     case 215: case 222: case 226: case 233:
         return ace6_guest_memory_call(guest, number, guest->syscall);
@@ -268,13 +271,15 @@ static int run(struct ace6_guest *guest, struct run_timing *timing)
             fprintf(stderr, "ace6-ufcs-elf: execution stopped at %#" PRIx64 ": %s\n", pc, uc_strerror(error));
             return 1;
         }
-        if (!guest->exit_fixture && guest->probes >= 2) {
+        if (!guest->bridge && !guest->exit_fixture && guest->probes >= 2) {
             printf("ACE6_UFCS_ELF_MISSING_ENDPOINT_RETRIED calls=%u\n", guest->calls);
             return 0;
         }
     }
     if (guest->group_exited && guest->exit_read && guest->exit_status == 0) {
-        printf("ACE6_UFCS_ELF_EXIT_ONLY_PASS calls=%u\n", guest->calls);
+        if (guest->bridge && !guest->provider_submitted) return 1;
+        printf("%s calls=%u\n", guest->bridge ? "ACE6_UFCS_PROVIDER_DELIVERED_AND_EXITED" :
+               "ACE6_UFCS_ELF_EXIT_ONLY_PASS", guest->calls);
         return 0;
     }
     fprintf(stderr, "ace6-ufcs-elf: guest exit incomplete probes=%u status=%u calls=%u\n",
@@ -282,23 +287,20 @@ static int run(struct ace6_guest *guest, struct run_timing *timing)
     return 1;
 }
 
-static int qualify(const char *root, bool exit_fixture, bool report_timing)
+static int execute(const char *root, bool exit_fixture, bool report_timing, struct ace6_guest *guest)
 {
     const char *pass = exit_fixture ? "exit" : "missing";
     struct run_timing timing = {0};
     struct phase_stamp phase = report_timing ? phase_now() : (struct phase_stamp){0};
-    struct ace6_guest *guest = calloc(1, sizeof(*guest));
-    if (!guest) {
-        return 1;
-    }
     guest->root = open(root, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     const size_t arena_size = ACE6_GUEST_LIMIT - ACE6_GUEST_BASE;
     guest->memory = mmap(NULL, arena_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     guest->exit_fixture = exit_fixture;
-    guest->trace = getenv("ACE6_UFCS_TRACE") != NULL;
+    guest->trace = !guest->bridge && getenv("ACE6_UFCS_TRACE") != NULL;
     guest->dumpable = 1;
     for (size_t index = 0; index < ACE6_GUEST_FDS; index++) {
-        guest->files[index].host = index < 3 ? dup((int)index) : -1;
+        guest->files[index].host = index >= 3 ? -1 : guest->bridge ?
+            open("/dev/null", O_RDWR | O_CLOEXEC) : dup((int)index);
     }
     int result = 1;
     uc_hook trap;
@@ -351,22 +353,89 @@ static int qualify(const char *root, bool exit_fixture, bool report_timing)
     if (guest->root >= 0) {
         close(guest->root);
     }
+    if (guest->provider_fd >= 0) close(guest->provider_fd);
     for (size_t index = 0; index < ACE6_GUEST_FDS; index++) {
         if (guest->files[index].host >= 0) {
             close(guest->files[index].host);
         }
     }
-    free(guest);
     if (report_timing) {
         report_phase(pass, "cleanup", phase, result);
     }
     return result;
 }
 
+static int qualify(const char *root, bool exit_fixture, bool report_timing)
+{
+    struct ace6_guest *guest = calloc(1, sizeof(*guest));
+    if (!guest) return 1;
+    guest->provider_fd = -1;
+    int status = execute(root, exit_fixture, report_timing, guest);
+    free(guest);
+    return status;
+}
+
+#if defined(__APPLE__) || defined(ACE6_UFCS_HOST_BRIDGE_TEST)
+static int provider_session(const char *root, int fd)
+{
+    const struct rlimit no_core = {0, 0};
+    const struct ace6_ufcs_provider_command request = {.bytes = {1, 0, 0, 0, 4}};
+    struct ace6_ufcs_provider_command command;
+    if (setrlimit(RLIMIT_CORE, &no_core) || read(fd, &command, sizeof(command)) != sizeof(command) ||
+        memcmp(&command, &request, sizeof(command))) {
+        close(fd);
+        fputs("ACE6_UFCS_PROVIDER_COMMAND_ERROR\n", stderr);
+        return 1;
+    }
+    struct ace6_guest *guest = calloc(1, sizeof(*guest));
+    if (!guest) {
+        close(fd);
+        return 1;
+    }
+    guest->bridge = true;
+    guest->provider_fd = fd;
+    guest->provider_command = command;
+    int status = execute(root, false, false, guest);
+    free(guest);
+    return status;
+}
+#endif
+
+#if defined(__APPLE__)
+static int bridge(const char *root)
+{
+    int fd = -1;
+    for (unsigned attempt = 0; attempt < 30; attempt++) {
+        fd = open(ACE6_UFCS_PROVIDER_PATH, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
+        if (fd >= 0 || (errno != ENOENT && errno != ENXIO && errno != EBUSY)) break;
+        sleep(1);
+    }
+    if (fd < 0) {
+        perror("ACE6_UFCS_PROVIDER_OPEN_ERROR");
+        return 1;
+    }
+    struct passwd *mobile = getpwnam("mobile");
+    if (!mobile || !mobile->pw_uid || setgroups(0, NULL) || setgid(mobile->pw_gid) || setuid(mobile->pw_uid)) {
+        close(fd);
+        fputs("ACE6_UFCS_PROVIDER_PRIVILEGE_ERROR\n", stderr);
+        return 1;
+    }
+    puts("ACE6_UFCS_PROVIDER_WAITING");
+    return provider_session(root, fd);
+}
+#endif
+
 int main(int argc, char **argv)
 {
+#if defined(ACE6_UFCS_HOST_BRIDGE_TEST) && !defined(__APPLE__)
+    if (argc == 4 && strcmp(argv[2], "bridge-test") == 0) {
+        char *end;
+        long fd = strtol(argv[3], &end, 10);
+        return !argv[3][0] || *end || fd < 3 || fd > INT32_MAX ? 2 : provider_session(argv[1], (int)fd);
+    }
+#endif
     if (argc != 3) {
-        fprintf(stderr, "usage: %s ANDROID_ROOT missing|exit|qualify\n", argv[0]);
+        fprintf(stderr, "usage: %s ANDROID_ROOT missing|exit|qualify|bridge\n", argv[0]);
         return 2;
     }
     if (strcmp(argv[2], "missing") == 0) {
@@ -375,6 +444,12 @@ int main(int argc, char **argv)
     if (strcmp(argv[2], "exit") == 0) {
         return qualify(argv[1], true, false);
     }
+#if defined(__APPLE__)
+    if (strcmp(argv[2], "bridge") == 0) {
+        setvbuf(stdout, NULL, _IOLBF, 0);
+        return bridge(argv[1]);
+    }
+#endif
     if (strcmp(argv[2], "qualify") != 0) {
         return 2;
     }

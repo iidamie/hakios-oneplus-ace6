@@ -2,6 +2,7 @@
 #define ACE6_UFCS_LINUX_EXEC_H
 
 #include "elf-image.h"
+#include "../../hackios-xnu-kernel/xnu26/files/bsd/sys/ace6_ufcs_provider.h"
 
 #include <unicorn/unicorn.h>
 
@@ -15,9 +16,10 @@
 /* Linux ARM64 returns negative Linux errno values in x0. */
 enum ace6_linux_errno {
     ACE6_EPERM = 1, ACE6_ENOENT = 2, ACE6_EINTR = 4, ACE6_EIO = 5,
-    ACE6_EBADF = 9, ACE6_EAGAIN = 11, ACE6_ENOMEM = 12, ACE6_EACCES = 13,
+    ACE6_ENXIO = 6, ACE6_EBADF = 9, ACE6_EAGAIN = 11, ACE6_ENOMEM = 12, ACE6_EACCES = 13,
     ACE6_EFAULT = 14, ACE6_ENOTDIR = 20, ACE6_EINVAL = 22, ACE6_EMFILE = 24,
-    ACE6_ENAMETOOLONG = 36, ACE6_ENOSYS = 38, ACE6_EOVERFLOW = 75,
+    ACE6_ENOTTY = 25, ACE6_ENAMETOOLONG = 36, ACE6_ENOSYS = 38, ACE6_EOVERFLOW = 75,
+    ACE6_ECANCELED = 125,
 };
 
 struct ace6_guest_fd {
@@ -25,6 +27,7 @@ struct ace6_guest_fd {
     char path[ACE6_GUEST_PATH];
     bool fixture;
     bool consumed;
+    bool provider;
 };
 
 struct ace6_guest_thread {
@@ -42,6 +45,8 @@ struct ace6_guest {
     unsigned char *memory;
     uint8_t pages[ACE6_GUEST_PAGES];
     int root;
+    int provider_fd;
+    struct ace6_ufcs_provider_command provider_command;
     struct ace6_guest_fd files[ACE6_GUEST_FDS];
     struct ace6_guest_thread threads[2];
     uint64_t signals[65][4];
@@ -54,6 +59,8 @@ struct ace6_guest {
     unsigned calls;
     unsigned exit_status;
     bool exit_fixture;
+    bool bridge;
+    bool provider_submitted;
     bool trace;
     bool exit_read;
     bool group_exited;
