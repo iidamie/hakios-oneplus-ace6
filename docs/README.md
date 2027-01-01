@@ -78,6 +78,7 @@
 - [UFCS BTB 运行时保护和 SC8517 关断](progress/battery-69.md) · [原厂限流与认证接入条件](analysis/battery-69.md)
 - [原厂 ufcsd 兼容环境验证](progress/battery-70.md) · [23G90 加载和桥接条件](analysis/battery-70.md)
 - [UFCS 无界面客体与一次性启动验收](progress/battery-72.md)
+- [UFCS Android ELF 装载与 AArch64 启动栈](progress/battery-73.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
