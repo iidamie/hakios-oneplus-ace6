@@ -84,6 +84,7 @@
 - [UFCS Android ELF 启动分段计时](progress/battery-76.md)
 - [UFCS Android ELF 冷启动等待](progress/battery-77.md)
 - [UFCS 5 V 会话认证桥接与安全交接](progress/battery-78.md)
+- [UFCS 附件确认与重复通知](progress/battery-79.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
