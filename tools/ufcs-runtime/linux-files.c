@@ -302,7 +302,6 @@ static int64_t provider_call(struct ace6_guest *guest, struct ace6_guest_fd *fil
         struct ace6_ufcs_provider_command command = guest->provider_command;
         if (args[2] != sizeof(command)) return -ACE6_EINVAL;
         if (file->consumed) {
-            if (!guest->provider_submitted) return -ACE6_EAGAIN;
             if (guest->exit_read) return 0;
             ssize_t count = read(guest->provider_fd, &command, sizeof(command));
             if (count < 0) return -ace6_guest_errno(errno);

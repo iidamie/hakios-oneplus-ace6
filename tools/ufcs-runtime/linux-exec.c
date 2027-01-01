@@ -277,7 +277,10 @@ static int run(struct ace6_guest *guest, struct run_timing *timing)
         }
     }
     if (guest->group_exited && guest->exit_read && guest->exit_status == 0) {
-        if (guest->bridge && !guest->provider_submitted) return 1;
+        if (guest->bridge && !guest->provider_submitted) {
+            puts("ACE6_UFCS_PROVIDER_CANCELLED_AND_EXITED");
+            return 1;
+        }
         printf("%s calls=%u\n", guest->bridge ? "ACE6_UFCS_PROVIDER_DELIVERED_AND_EXITED" :
                "ACE6_UFCS_ELF_EXIT_ONLY_PASS", guest->calls);
         return 0;

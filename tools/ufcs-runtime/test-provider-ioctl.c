@@ -21,5 +21,9 @@ int __wrap_ioctl(int fd, unsigned long request, ...)
         errno = EFAULT;
         return -1;
     }
-    return write(fd, "R", 1) == 1 ? 0 : -1;
+    char result;
+    if (write(fd, "R", 1) != 1 || read(fd, &result, 1) != 1) return -1;
+    if (result == 'A') return 0;
+    errno = ECANCELED;
+    return -1;
 }
