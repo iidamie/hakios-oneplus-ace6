@@ -17,6 +17,7 @@
 - 修复 UFCS 请求撤销后客体反复读取，以及停泵通知误撤销 5 V 探测的问题。PLQ110 真机验证原版 `ufcsd` 可在停泵通知后完成提交并正常退出。ADSP 供应应答解析仍待排查。[验证范围](docs/progress/battery-78.md)
 - PLQ110 真机确认当前附件的真实 ADSP 认证通过判决。按原厂顺序，在认证后先读线材和厂商功率表，再等待 PDO，23G90 真机确认读回。启动前的适配器遥测仍待排查。[验证范围](docs/progress/battery-82.md)
 - UFCS 5 V 探测改用当前附件的 PMIC 实测 VBUS。PLQ110 真机读回 4955 mV，三路 BTB 温感、安全退出和普通 DCP 交接通过。高功率执行待完成。[验证范围](docs/progress/battery-83.md)
+- 接入 PLQ110 六路 PM8550 Gen3 板级温感，既有 USB 和 BTB 保护采样优先。原厂 IIO 对照、宿主回归和内核构建通过。外壳温度模型与 23G90 设备验收待完成。[验证范围](docs/progress/battery-84.md)
 
 ## 开发中 QC 3.0 适配器兼容
 
