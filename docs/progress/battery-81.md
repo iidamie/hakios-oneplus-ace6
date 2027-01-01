@@ -8,4 +8,8 @@ Clang 和 GCC ASan/UBSan 均通过。协议和 GLINK 回归覆盖 1 字节通过
 
 本轮只更换内核。Windows 和 WSL 的 XNUP 回读及 Wi-Fi 遥测接收绑定通过。载荷复用 System03、Boot、Stage1、Wi-Fi 和辅助 APFS，展开启动参数为 1022/1023 字节。
 
-原装充电器返回的真实通过或拒绝结果仍待 23G90 真机读取。开发配置保持 5 V，继续独立验证 ADSP 会话退出及 SC8517 关断。
+## 真机结果
+
+- PLQ110 在 23G90 RAM 启动后换接原装充电器。原版 `ufcsd` 提交数据并正常退出，ADSP 确认供应，随后收到 `0x71` 握手和当前附件的独立认证通过判决 `ACE6_UFCS_VERIFIED`。
+- 认证后进入 `BATT_UFCS_WAIT_PDO` 并超时。SC8517 输出关断和 ADSP 退出读回通过，5 V DCP 接管后的输入限流请求与读回均为 2 A。能力读取顺序的修复见 [battery-82](battery-82.md)。
+- Wi-Fi 留存 3,384 条连续记录。换接前和接回电脑后，USB 各通过双向 65,536 字节校验。Android 已完成启动，SN28Z729 已重新绑定，本次未捕获五指返回标记。
