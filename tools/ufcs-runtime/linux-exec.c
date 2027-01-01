@@ -10,11 +10,51 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
 static int64_t dispatch(struct ace6_guest *guest);
+
+struct phase_stamp {
+    uint64_t wall_ns;
+    int64_t cpu_us;
+};
+
+struct run_timing {
+    uint64_t sleep_requested_ns;
+    uint64_t sleep_elapsed_ns;
+    uint64_t engine_ns;
+    uint64_t first_slice_ns;
+    uint64_t longest_slice_ns;
+    unsigned slices;
+    unsigned sleeps;
+};
+
+static struct phase_stamp phase_now(void)
+{
+    struct phase_stamp stamp = {.wall_ns = ace6_monotonic_ns(), .cpu_us = -1};
+    struct rusage usage;
+    if (getrusage(RUSAGE_SELF, &usage) == 0) {
+        stamp.cpu_us = ((int64_t)usage.ru_utime.tv_sec + usage.ru_stime.tv_sec) * 1000000 +
+            usage.ru_utime.tv_usec + usage.ru_stime.tv_usec;
+    }
+    return stamp;
+}
+
+static struct phase_stamp report_phase(const char *pass, const char *phase,
+                                       struct phase_stamp start, int status)
+{
+    struct phase_stamp end = phase_now();
+    int64_t wall_us = start.wall_ns && end.wall_ns >= start.wall_ns ?
+        (int64_t)((end.wall_ns - start.wall_ns) / 1000) : -1;
+    int64_t cpu_us = start.cpu_us >= 0 && end.cpu_us >= start.cpu_us ? end.cpu_us - start.cpu_us : -1;
+    printf("ACE6_UFCS_ELF_PHASE pass=%s phase=%s status=%d start_us=%" PRIu64
+           " wall_us=%" PRId64 " cpu_us=%" PRId64 "\n", pass, phase, status,
+           start.wall_ns / 1000, wall_us, cpu_us);
+    return end;
+}
 
 static void supervisor_trap(uc_engine *cpu, uint32_t interrupt, void *opaque)
 {
@@ -144,7 +184,7 @@ static bool configure_cpu(uc_engine *cpu)
         uc_reg_write(cpu, UC_ARM64_REG_PSTATE, &el0) == UC_ERR_OK;
 }
 
-static int choose_thread(struct ace6_guest *guest)
+static int choose_thread(struct ace6_guest *guest, struct run_timing *timing)
 {
     uint64_t now = ace6_monotonic_ns();
     uint64_t wake = guest->deadline;
@@ -171,10 +211,18 @@ static int choose_thread(struct ace6_guest *guest)
     uint64_t wait = wake - now;
     struct timespec delay = {(time_t)(wait / 1000000000), (long)(wait % 1000000000)};
     nanosleep(&delay, NULL);
+    if (timing) {
+        uint64_t resumed = ace6_monotonic_ns();
+        timing->sleeps++;
+        timing->sleep_requested_ns += wait;
+        if (resumed >= now) {
+            timing->sleep_elapsed_ns += resumed - now;
+        }
+    }
     return -2;
 }
 
-static int run(struct ace6_guest *guest)
+static int run(struct ace6_guest *guest, struct run_timing *timing)
 {
     if (uc_context_alloc(guest->cpu, &guest->threads[0].context) != UC_ERR_OK ||
         uc_context_save(guest->cpu, guest->threads[0].context) != UC_ERR_OK) {
@@ -183,7 +231,7 @@ static int run(struct ace6_guest *guest)
     guest->threads[0].altstack[1] = 2;
     guest->deadline = ace6_monotonic_ns() + UINT64_C(20000000000);
     while (!guest->group_exited && !guest->trap && ace6_monotonic_ns() < guest->deadline && guest->calls < 40000) {
-        int selected = choose_thread(guest);
+        int selected = choose_thread(guest, timing);
         if (selected == -2) {
             continue;
         }
@@ -201,7 +249,19 @@ static int run(struct ace6_guest *guest)
         if (uc_reg_read(guest->cpu, UC_ARM64_REG_PC, &pc) != UC_ERR_OK) {
             return 1;
         }
+        uint64_t slice_start = timing ? ace6_monotonic_ns() : 0;
         uc_err error = uc_emu_start(guest->cpu, pc, ACE6_GUEST_LIMIT, 10000000, 0);
+        if (timing) {
+            uint64_t slice_end = ace6_monotonic_ns();
+            uint64_t elapsed = slice_start && slice_end >= slice_start ? slice_end - slice_start : 0;
+            timing->engine_ns += elapsed;
+            if (timing->slices++ == 0) {
+                timing->first_slice_ns = elapsed;
+            }
+            if (elapsed > timing->longest_slice_ns) {
+                timing->longest_slice_ns = elapsed;
+            }
+        }
         struct ace6_guest_thread *thread = &guest->threads[guest->active];
         if (error != UC_ERR_OK || guest->trap || uc_context_save(guest->cpu, thread->context) != UC_ERR_OK) {
             uc_reg_read(guest->cpu, UC_ARM64_REG_PC, &pc);
@@ -222,8 +282,11 @@ static int run(struct ace6_guest *guest)
     return 1;
 }
 
-static int qualify(const char *root, bool exit_fixture)
+static int qualify(const char *root, bool exit_fixture, bool report_timing)
 {
+    const char *pass = exit_fixture ? "exit" : "missing";
+    struct run_timing timing = {0};
+    struct phase_stamp phase = report_timing ? phase_now() : (struct phase_stamp){0};
     struct ace6_guest *guest = calloc(1, sizeof(*guest));
     if (!guest) {
         return 1;
@@ -248,13 +311,29 @@ static int qualify(const char *root, bool exit_fixture)
         uc_cb_eventmem_t typed;
         void *opaque;
     } bad_access = {.typed = memory_fault};
-    if (guest->root >= 0 && guest->memory != MAP_FAILED &&
+    bool configured = guest->root >= 0 && guest->memory != MAP_FAILED &&
         uc_open(UC_ARCH_ARM64, UC_MODE_ARM, &guest->cpu) == UC_ERR_OK &&
         configure_cpu(guest->cpu) &&
         uc_hook_add(guest->cpu, &trap, UC_HOOK_INTR, callback.opaque, guest, 1, 0) == UC_ERR_OK &&
-        uc_hook_add(guest->cpu, &fault, UC_HOOK_MEM_INVALID, bad_access.opaque, guest, 1, 0) == UC_ERR_OK &&
-        boot_elf(guest)) {
-        result = run(guest);
+        uc_hook_add(guest->cpu, &fault, UC_HOOK_MEM_INVALID, bad_access.opaque, guest, 1, 0) == UC_ERR_OK;
+    if (report_timing) {
+        phase = report_phase(pass, "setup", phase, !configured);
+    }
+    bool loaded = configured && boot_elf(guest);
+    if (configured && report_timing) {
+        phase = report_phase(pass, "load", phase, !loaded);
+    }
+    if (loaded) {
+        result = run(guest, report_timing ? &timing : NULL);
+        if (report_timing) {
+            phase = report_phase(pass, "run", phase, result);
+            printf("ACE6_UFCS_ELF_RUN_TIMING pass=%s slices=%u engine_us=%" PRIu64
+                   " first_slice_us=%" PRIu64 " longest_slice_us=%" PRIu64 " sleeps=%u"
+                   " requested_us=%" PRIu64 " slept_us=%" PRIu64 "\n", pass,
+                   timing.slices, timing.engine_ns / 1000, timing.first_slice_ns / 1000,
+                   timing.longest_slice_ns / 1000, timing.sleeps,
+                   timing.sleep_requested_ns / 1000, timing.sleep_elapsed_ns / 1000);
+        }
     } else {
         fprintf(stderr, "ace6-ufcs-elf: could not initialize guest\n");
     }
@@ -278,6 +357,9 @@ static int qualify(const char *root, bool exit_fixture)
         }
     }
     free(guest);
+    if (report_timing) {
+        report_phase(pass, "cleanup", phase, result);
+    }
     return result;
 }
 
@@ -288,19 +370,19 @@ int main(int argc, char **argv)
         return 2;
     }
     if (strcmp(argv[2], "missing") == 0) {
-        return qualify(argv[1], false);
+        return qualify(argv[1], false, false);
     }
     if (strcmp(argv[2], "exit") == 0) {
-        return qualify(argv[1], true);
+        return qualify(argv[1], true, false);
     }
     if (strcmp(argv[2], "qualify") != 0) {
         return 2;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
     puts("ACE6_UFCS_ELF_QUALIFICATION_STARTED");
-    int status = qualify(argv[1], false);
+    int status = qualify(argv[1], false, true);
     if (status == 0) {
-        status = qualify(argv[1], true);
+        status = qualify(argv[1], true, true);
     }
     printf("ACE6_UFCS_ELF_QUALIFICATION_EXIT=%d\n", status);
     return status;
