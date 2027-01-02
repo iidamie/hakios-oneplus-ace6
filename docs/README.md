@@ -91,6 +91,7 @@
 - [UFCS 探测电压读回](progress/battery-83.md)
 - [UFCS 六路板级温感](progress/battery-84.md) · [原厂外壳温度输入与 ADC5 Gen3](analysis/battery-84.md)
 - [UFCS 首次 PDO 功率就绪](progress/battery-85.md)
+- [UFCS 三路 BTB 温感采样](progress/battery-86.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
