@@ -19,7 +19,7 @@
 - UFCS 5 V 探测改用当前附件的 PMIC 实测 VBUS。PLQ110 真机读回 4955 mV，三路 BTB 温感、安全退出和普通 DCP 交接通过。高功率执行待完成。[验证范围](docs/progress/battery-83.md)
 - 接入 PLQ110 六路 PM8550 Gen3 板级温感，既有 USB 和 BTB 保护采样优先。原厂 IIO 对照、宿主回归和内核构建通过。外壳温度模型与 23G90 设备验收待完成。[验证范围](docs/progress/battery-84.md)
 - UFCS 5 V 探测按原厂等待时限观察 PDO 功率就绪，并区分换线后的 BTB 缺样和保护拒绝。PLQ110 换线重测确认 BTB 准入超时和 DCP 回退，PDO 就绪待验。[验证范围](docs/progress/battery-85.md)
-- 修复 UFCS 三路 BTB ADC 采样循环越界，回归覆盖实际采样路径及转换失败后的恢复。修正版本待真机验收。[验证范围](docs/progress/battery-86.md)
+- 修复 UFCS 三路 BTB ADC 采样循环越界。PLQ110 真机验证三路 BTB、六路板级温感、UFCS 握手、当前会话认证和首次 PDO 就绪，并确认探测退出后恢复 DCP。[验证范围](docs/progress/battery-86.md)
 
 ## 开发中 QC 3.0 适配器兼容
 
