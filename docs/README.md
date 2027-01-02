@@ -98,6 +98,7 @@
 - [UFCS BYPASS 启动调压](progress/battery-90.md) · [原厂调压和充电曲线分析](analysis/battery-90.md)
 - [UFCS 动态曲线宿主回归](progress/battery-91.md) · [同机曲线和公共层温度](analysis/battery-91.md)
 - [UFCS 原厂温度选择与末档退出](progress/battery-92.md)
+- [UFCS 原厂二进制对照与带载采集准备](progress/battery-93.md) · [驱动来源及 SC8517 反汇编](analysis/battery-93.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
