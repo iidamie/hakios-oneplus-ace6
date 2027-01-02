@@ -22,6 +22,7 @@
 - 修复 UFCS 三路 BTB ADC 采样循环越界。PLQ110 真机验证三路 BTB、六路板级温感、UFCS 握手、当前会话认证和首次 PDO 就绪，并确认探测退出后恢复 DCP。[验证范围](docs/progress/battery-86.md)
 - 增加独立的 UFCS 5 V／800 mA 首次 PDO 验证配置。PLQ110 确认认证和功率就绪，输入挂起读回未通过，PDO SET 待验。UFCS 退出和 DCP 恢复通过。[验证范围](docs/progress/battery-87.md)
 - UFCS 首次 PDO 准入改用独立的 USB 输入挂起属性。PLQ110 在限流写入成功后读到挂起位为 0，安全退出并恢复 DCP。首次 PDO 仍待验收。[验证范围](docs/progress/battery-88.md)
+- 修正 PLQ110 首次 UFCS PDO 的挂起读回。真机确认 PMIH010X 挂起、5 V／800 mA 请求应答、独立 VBUS 读回及 DCP 恢复。[验证范围](docs/progress/battery-89.md)
 
 ## 开发中 QC 3.0 适配器兼容
 

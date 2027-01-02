@@ -94,6 +94,7 @@
 - [UFCS 三路 BTB 温感采样](progress/battery-86.md)
 - [UFCS 首次 5 V PDO 请求与读回](progress/battery-87.md)
 - [UFCS USB 输入挂起验收](progress/battery-88.md) · [输入挂起读回](analysis/battery-88.md)
+- [UFCS 首次 5 V PDO 真机验收](progress/battery-89.md) · [PMIH010X 挂起读回](analysis/battery-89.md)
 - [Ace 6 源码命名与 System03 兼容接口](progress/namespace-01.md)
 - [interactive-22 用户态图形与 DPU 优化](progress/interactive-22.md)
 - [interactive-23 发帧阻塞、GPU 尾延迟与 DPU 图层合成](progress/interactive-23.md)
