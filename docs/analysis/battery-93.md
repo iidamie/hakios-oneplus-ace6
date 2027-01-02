@@ -15,4 +15,4 @@
 | `oplus_ufcs_watchdog` | 先通过 `0x138` 查询工作状态，工作时查找 `0x13e` 续期函数。原厂 SC8517 的公开和二进制分发表均无该回调。 |
 | `oplus_comm_check_shell_temp` | 充电场景、量计温度范围、动态温区上界、严格小于 15 °C 的温差以及低于 25 °C 的 BMS 补偿，与 battery-92 的宿主温度选择相符。 |
 
-这些证据确认现有 HakiOS 启停顺序，无需为 SC8517 添加推测性的周期寄存器写入。原厂持续带载时的物理看门狗机制仍待取证。[OnePlus SC8517 驱动](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/voocphy/phy/oplus_sc8517.c) · [历史带载边界](battery-67.md#物理看门狗)
+这些证据确认现有 HakiOS MOS 与看门狗启停顺序。后续的原厂全量总线记录补充了带载期间的事务及 AUTO 模式切换。[OnePlus SC8517 驱动](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/voocphy/phy/oplus_sc8517.c) · [原厂带载记录](battery-94.md)
