@@ -6,7 +6,7 @@
 
 - 安装模块的 `oplus_chg_adsp_ufcs_verify_adapter` 在 `0x214514` 至 `0x214570` 组装 44 字节请求。消息 ID 3，材料长度及缓冲区分别位于 `0x18` 与 `0x1c`。PLQ110 原厂先供应材料，再在原厂适配器握手及 `0x75` 就绪事件后发起会话认证。前一次应答仅确认供应流程已经完成。后一条匹配附件与 GLINK 代次的应答提供判决。[原厂提供方 ABI](../analysis/battery-63.md) · [ADSP HAL](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/charger_ic/oplus_hal_adsp.c)
 - 电池 worker 在认证前核对电池认证、SOC 和三路 BTB 温感，保留连接器独立保护。附件变更、通道替换、退出、端点提前关闭及超时使旧请求失效。确认 SC8517 的 MOS 关闭和 watchdog 寄存器回到原厂关断状态后才能进入探测或完成交接。保留持有泵所有权时的关断、读回和失败重试。[原厂关断](../analysis/battery-69.md#sc8517-停止和交接)
-- 本轮保持 5 V 认证范围。高功率入口仍需要外壳温度、完整功率曲线、实际 PDO 调节及 SC8517 持续工作证据。原厂 92.898 秒稳定运行窗口内未观测到周期性的 watchdog 寄存器写入，其持续服务机制仍待确认。[物理看门狗证据](../analysis/battery-67.md#物理看门狗)
+- 本轮保持 5 V 认证范围。高功率入口仍需要外壳温度、完整功率曲线、实际 PDO 调节及 SC8517 持续工作证据。同机 Android 的 92.898 秒运行窗口内未观测到周期性的 watchdog 寄存器写入。采样时第三方模块状态未确认，持续服务机制仍待确认。[物理看门狗证据](../analysis/battery-67.md#物理看门狗)
 
 ## 验证结果
 

@@ -6,7 +6,7 @@
 
 PLQ110 的 SC8517 在 BYPASS 设置和启动时写入 1000 ms 看门狗配置。在安装模块的物理泵分发表中未找到独立续期回调。Android 接电脑时的只读采样确认 MOS 控制寄存器为 `0x78`，看门狗寄存器为 `0x06`。宿主启停例程增加看门狗配置读回，停止后无法确认时继续保留资源所有权。物理看门狗在真机连续充电中的服务机制仍需查证。板级 MOS 温度来自 `svooc_mos_btb_therm`，和连接器温感、外壳温度各自独立。[SC8517 原厂驱动](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/b8d60e4ca773ae7ffcfa62fe9611f2454561b556/vendor/oplus/kernel/charger/v2/voocphy/phy/oplus_sc8517.c)
 
-后续同机原厂 UFCS 采集已核对到约 93 秒的 SC8517 工作读回及拔线关断。[物理看门狗取证](battery-67.md#物理看门狗)
+后续同机 Android UFCS 采集已核对到约 93 秒的 SC8517 工作读回及拔线关断。采样时第三方模块状态未确认。[物理看门狗取证](battery-67.md#物理看门狗)
 
 ## 动态温度投票
 
